@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en" data-theme="night">
+<head>
+<meta charset="utf-8">
+<script>
+/* GitHub Pages serves this page at whatever wrong address was typed (e.g. /YRC-marketvendors/foo/bar),
+   so point relative links at the site's root with a <base>. Nothing on file:. */
+(function () {
+  function baseFor(protocol, hostname, pathname) {
+    if (protocol === "file:") return null;
+    if (/\.github\.io$/i.test(hostname)) { var seg = pathname.split("/")[1]; return seg ? "/" + seg + "/" : "/"; }
+    return "/";
+  }
+  var href = baseFor(location.protocol, location.hostname, location.pathname);
+  if (href === null) return;
+  var b = document.createElement("base");
+  b.setAttribute("href", href);
+  document.head.appendChild(b);
+  /* with a <base>, "#main" would point at the site's root: keep the skip link on this page */
+  document.addEventListener("DOMContentLoaded", function () {
+    var skip = document.querySelector(".skip");
+    if (skip) skip.href = location.href.split("#")[0] + "#main";
+  });
+})();
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Page not found | Stori blong Kaikai</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<script src="js/boot.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Knewave&family=Permanent+Marker&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="wrap">
+<header class="sheet nav">
+<div class="paper" aria-hidden="true"><div class="torn"></div></div>
+<span class="tape t-cream" style="top:-10px;left:26px;width:84px;height:24px;transform:rotate(-8deg)"></span>
+<span class="tape t-peach" style="top:-10px;right:30px;width:84px;height:24px;transform:rotate(7deg)"></span>
+<svg class="doodle c1" aria-hidden="true" viewBox="0 0 24 24" style="left:24%;bottom:-62px;width:34px;height:34px;transform:rotate(-12deg)"><path d="M5 21h14"/><path d="M12 21V11.5"/><path d="M12 15C12 11 9.5 8.5 5 8.5C5 12.5 7.5 15 12 15z"/><path d="M12 11.5C12 7.5 14.5 5 19 5C19 9 16.5 11.5 12 11.5z"/></svg><svg class="doodle c3" aria-hidden="true" viewBox="0 0 24 24" style="right:18%;bottom:-66px;width:30px;height:30px;transform:rotate(10deg)"><ellipse cx="12" cy="14" rx="8.5" ry="7"/><path d="M12 7V3.5"/><path d="M12 6.8C10.5 4.6 8.3 4.4 6.5 5.6C8 7.3 10.3 7.6 12 6.8z"/><path d="M12 6.8C13.5 4.6 15.7 4.4 17.5 5.6C16 7.3 13.7 7.6 12 6.8z"/></svg>
+<div class="inner">
+<a class="logo brush" href="index.html" aria-label="Stori blong Kaikai"><span class="logo-pre">Stori blong</span> <span class="torn">Kaikai</span></a>
+<nav aria-label="Main">
+<a class="navl marker" href="index.html#stories">Stories<svg aria-hidden="true" viewBox="0 0 100 10" preserveAspectRatio="none"><path d="M2 6C20 2 40 9 60 5S90 3 98 6"/></svg></a>
+<a class="navl marker" href="about.html">About<svg aria-hidden="true" viewBox="0 0 100 10" preserveAspectRatio="none"><path d="M2 6C20 2 40 9 60 5S90 3 98 6"/></svg></a>
+<a class="navl marker" href="about.html#how">How we did it<svg aria-hidden="true" viewBox="0 0 100 10" preserveAspectRatio="none"><path d="M2 6C20 2 40 9 60 5S90 3 98 6"/></svg></a>
+<div class="toggles">
+<button class="mode" type="button" aria-label="Switch to light mode">
+<svg class="sun" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M5.3 18.7L7 17M17 7l1.7-1.7"/></svg>
+<svg class="moon" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+</button>
+</div>
+</nav>
+</div>
+</header>
+<main id="main">
+<section class="sheet plain">
+<div class="paper" aria-hidden="true"><div class="page-clip"></div></div>
+<span class="tape t-mint" style="top:-14px;left:60px;transform:rotate(-5deg)"></span>
+<svg class="doodle c1" aria-hidden="true" viewBox="0 0 24 24" style="right:-10px;top:-24px;width:50px;height:50px;transform:rotate(8deg)"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8"/></svg><svg class="doodle c3" aria-hidden="true" viewBox="0 0 24 24" style="left:-26px;bottom:48px;width:46px;height:46px;transform:rotate(-10deg)"><path d="M5 21h14"/><path d="M12 21V11.5"/><path d="M12 15C12 11 9.5 8.5 5 8.5C5 12.5 7.5 15 12 15z"/><path d="M12 11.5C12 7.5 14.5 5 19 5C19 9 16.5 11.5 12 11.5z"/></svg>
+<div class="inner">
+<h1 class="brush">That page has gone missing.</h1>
+<p>The link may have a typo, or the story may have been taken down at the vendor&rsquo;s request.</p>
+<div class="actions">
+<a class="btn btn-main" href="index.html#stories">Back to the stories</a>
+<a class="btn btn-line" href="about.html">About the project</a>
+</div>
+</div>
+</section>
+</main>
+<footer class="sheet foot">
+<div class="paper" aria-hidden="true"><div class="torn"></div></div>
+<svg class="doodle c4 filled" aria-hidden="true" viewBox="0 0 24 24" style="left:-104px;top:8px;width:58px;height:58px;transform:rotate(-8deg)"><ellipse cx="12" cy="15" rx="5.5" ry="6.5"/><path d="M9.3 8.9L7.5 4.5L11 7.3L12 2.5L13 7.3L16.5 4.5L14.7 8.9"/><path d="M8.3 11.5L15.3 18.8M10.6 9.3L17.2 16M15.7 11.5L8.7 18.8M13.4 9.3L6.8 16"/></svg><svg class="doodle c1" aria-hidden="true" viewBox="0 0 24 24" style="right:-6px;top:-38px;width:34px;height:34px;transform:rotate(14deg)"><path d="M8.5 6.5V2.5M6 6.5h6"/><path d="M7 7C5 13.5 8.5 20.5 16.5 21.3C17.6 21.4 18 20.5 17.3 20C11.5 18 9.2 13.5 9.4 7"/><path d="M10 7C11 12.5 14.5 16.5 20.3 16.8C21.3 16.8 21.6 15.9 20.9 15.5C15.6 14.3 12.8 11 12 7"/></svg><svg class="doodle c2" aria-hidden="true" viewBox="0 0 24 24" style="left:-60px;bottom:-40px;width:28px;height:28px;transform:rotate(0deg)"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8"/></svg>
+<div class="inner">
+<p class="big brush">A Yumi Rise Collective Climate Impact Project</p>
+<p class="small">Stori blong Kaikai: stories of the people who feed our towns. Stories collected by A.D. Orihao with volunteer contributors in the provinces. Portraits and sound by [PHOTOGRAPHER NAME]. Each vendor approved their own story.</p>
+</div>
+</footer>
+</div>
+<script src="js/stories.js"></script>
+<script src="js/site.js"></script>
+</body>
+</html>

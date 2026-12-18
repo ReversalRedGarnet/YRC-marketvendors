@@ -150,6 +150,7 @@
     var id = new URLSearchParams(location.search).get("id");
     var idx = -1;
     STORIES.forEach(function (s, i) { if (s.id === id) idx = i; });
+    if (idx < 0 && id !== null) { location.replace("404.html"); return; }
     if (idx < 0) idx = 0;
     var s = STORIES[idx];
     var sheet = book.querySelector(".nb-inner");
