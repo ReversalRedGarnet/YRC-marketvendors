@@ -43,6 +43,7 @@
       audio.addEventListener("play", function () { btn.innerHTML = pauseSVG(s.accent); btn.setAttribute("aria-label", pauseLabel(s)); });
       audio.addEventListener("pause", function () { btn.innerHTML = playSVG(s.accent); btn.setAttribute("aria-label", playLabel(s)); });
       audio.addEventListener("ended", function () { btn.innerHTML = playSVG(s.accent); });
+      audio.addEventListener("playing", function () { if (window.msStats) window.msStats.play(s.id); });
       audio.play();
     };
   }
@@ -339,6 +340,8 @@
             if (!raf && !reduceMotion) raf = requestAnimationFrame(loop);
           });
           a.addEventListener("pause", function () { if (a === clip()) { setBtn(false); update(); } });
+          /* stats.js counts one play per story per page load, for either clip */
+          a.addEventListener("playing", function () { if (window.msStats) window.msStats.play(s.id); });
           a.addEventListener("ended", function () { if (a !== clip()) return; a.currentTime = 0; if (i === 0) origStarted = false; update(); });
           a.addEventListener("error", function () { a.failed = true; if (a === clip()) setOff(true); });
           a.src = src;

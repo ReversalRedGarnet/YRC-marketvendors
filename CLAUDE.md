@@ -19,6 +19,7 @@ Market Stories: a static GitHub Pages site for A.D. Orihao's Yumi Rise Collectiv
 - Photos must have their GPS/EXIF data stripped.
 - Name places at province level only. No villages, markets or stalls.
 - Publish only short audio clips.
+- Analytics is GoatCounter only (cookieless), in `js/stats.js`. Only story ids are sent, never names or story text. Don't add any other analytics, tracker or third-party script unless I ask.
 
 ## Design system (keep it consistent)
 
@@ -52,6 +53,7 @@ css/style.css     all styles: theme variables, paper/tape/doodle pieces, each se
 js/boot.js        runs in <head>: sets data-theme on <html> before first paint
 js/stories.js     window.STORIES: the story list (data only)
 js/site.js        night/light switch, hero polaroids, carousel, story page
+js/stats.js       GoatCounter visits (/story/{id}) and plays (play/{id}); loads last; skipped on file:, localhost and private networks
 media/photos/     portraits named by story id (rose.jpg); README has prep rules
 media/audio/      short clips named by story id (rose.mp3); README has prep rules
 media/captions/   English captions for the clips (rose.vtt); README has the format
