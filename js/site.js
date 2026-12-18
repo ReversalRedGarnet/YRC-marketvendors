@@ -143,36 +143,123 @@
     render(false);
   }
 
-  /* ---------- story page ---------- */
-  var page = document.getElementById("story");
-  if (page) {
+  /* ---------- story page: one notebook sheet, in one of four layouts ---------- */
+  var book = document.getElementById("notebook");
+  if (book) {
     var id = new URLSearchParams(location.search).get("id");
     var idx = -1;
     STORIES.forEach(function (s, i) { if (s.id === id) idx = i; });
     if (idx < 0) idx = 0;
     var s = STORIES[idx];
-    if (!s) { page.innerHTML = "<p>Story not found.</p>"; }
+    var sheet = book.querySelector(".nb-inner");
+    if (!s) { sheet.innerHTML = "<p>Story not found.</p>"; }
     else {
       var prev = STORIES[(idx - 1 + STORIES.length) % STORIES.length], next = STORIES[(idx + 1) % STORIES.length];
       document.title = s.name + ", " + s.province + " · Market Stories";
-      page.innerHTML =
-        '<div class="story-top">' +
-          '<div class="polaroid"><span class="tape t-peach"></span><div class="pic" style="background:' + s.tint + '">' + picHTML(s, 110) + "</div></div>" +
-          '<div class="txt">' +
-            (s.sample ? '<span class="sample-flag">SAMPLE STORY</span>' : "") +
-            '<h1 class="brush">' + esc(s.name) + '</h1>' +
-            '<p class="marker" style="margin:0;font-size:22px;color:var(--swipe)">' + esc(s.province) + "</p>" +
-            '<p class="quote">“' + esc(s.quote.en) + "”</p>" +
-            (s.audio ? '<audio controls preload="none" src="' + esc(s.audio) + '"></audio>' : "") +
-          "</div>" +
-        "</div>" +
-        '<div class="changed-line">' + esc(s.changed.en) + "</div>" +
-        "<p>" + esc(s.summary.en) + "</p>" +
+
+      /* which notebook: story.layout (1-4), or take the four in turn by position in the list */
+      var L = [1, 2, 3, 4].indexOf(Number(s.layout)) >= 0 ? Number(s.layout) : (idx % 4) + 1;
+      /* tape colours: the sheet's strip, the polaroid's corners, the two sticky notes */
+      var look = {
+        1: { tape: "t-lilac", photo: ["t-peach tl", "t-peach tr"], grows: "t-cream", changed: "t-peach" },
+        2: { tape: "t-peach", photo: ["t-pink tl", "t-pink tr"], grows: "t-pink", changed: "t-cream" },
+        3: { tape: "t-mint", photo: ["t-mint tl"], grows: "t-mint", changed: "t-lilac" },
+        4: { tape: "t-cream", photo: ["t-lilac tl", "t-lilac tr"], grows: "t-mint", changed: "t-cream" }
+      }[L];
+      book.classList.add("nb-" + L);
+      book.querySelector(".nb-tape").className = "tape nb-tape " + look.tape;
+
+      var en = function (o) { return o && o.en ? o.en : ""; };
+      var name = esc(s.name), prov = esc(s.province);
+
+      var photo = '<div class="nb-pol p-photo">' +
+        look.photo.map(function (t) { return '<span class="tape ' + t + '"></span>'; }).join("") +
+        '<div class="nb-pic" style="background:' + esc(s.tint) + '">' +
+          (s.photo ? '<img src="' + esc(s.photo) + '" alt="' + esc(s.photoAlt || "Portrait of " + s.name) + '">'
+                   : '<span class="nb-ph marker" aria-hidden="true">Portrait of ' + name + "</span>") +
+        "</div></div>";
+
+      var place = L === 1 ? '<p class="nb-from marker">from ' + prov + "</p>"
+                : L === 4 ? '<p class="nb-strip marker torn">' + prov + "</p>"
+                : '<p class="nb-sticker marker">' + prov + "</p>";
+      var head = '<div class="nb-head p-head"><h1 class="brush">' + (L === 2 ? '<span class="torn">' + name + "</span>" : name) + "</h1>" + place + "</div>";
+
+      var quote = '<p class="nb-quote brush p-quote">“' + esc(s.quote.en) + "”</p>";
+
+      /* audio bar: a waveform drawn from the story id, so it stays the same on every visit */
+      var bars = "", seed = 0;
+      for (var c = 0; c < s.id.length; c++) seed = (seed * 31 + s.id.charCodeAt(c)) % 233280;
+      for (var b = 0; b < 46; b++) {
+        seed = (seed * 9301 + 49297) % 233280;
+        bars += '<i style="height:' + Math.round(24 + 70 * Math.abs(Math.sin(b / 3.2 + seed / 9000)) * (0.55 + 0.45 * seed / 233280)) + '%"></i>';
+      }
+      var listen = '<div class="listen p-listen' + (s.audio ? "" : " off") + '" id="listen">' +
+        '<button class="lplay" type="button" aria-label="' + esc(playLabel(s)) + '"' + (s.audio ? "" : " disabled") + ">" + playSVG("currentColor") + "</button>" +
+        '<span class="wave" aria-hidden="true">' + bars + "</span>" +
+        '<span class="ltime marker">' + (s.audio ? "0:00 / 0:00" : "Clip coming soon") + "</span></div>";
+
+      var note = function (kind, title, text) {
+        if (!text) return "";
+        return '<div class="nb-note note-' + kind + " p-" + kind + '"><span class="tape ' + look[kind] + '"></span><h2>' + title + '</h2><p class="marker">' + esc(text) + "</p></div>";
+      };
+      var grows = note("grows", "Grows", en(s.grows)), changed = note("changed", "What has changed", en(s.changed));
+
+      var summary = '<div class="nb-summary p-summary" id="story"><p>' + esc(en(s.summary)) + "</p></div>";
+
+      var credit = [];
+      if (s.recordedBy) credit.push("Recorded by " + esc(s.recordedBy) + ".");
+      if (s.photoBy) credit.push("Portrait by " + esc(s.photoBy) + ".");
+      var foot = '<p class="nb-credit p-credit">' + credit.join(" ") + (s.sample ? ' <span class="sample-flag">SAMPLE STORY</span>' : "") + "</p>";
+
+      /* each layout arranges the same pieces; the wrappers ("l-") flatten into one column on smaller screens */
+      sheet.innerHTML = {
+        1: '<div class="l-wrap l-cols"><div class="l-wrap l-main">' + head + quote + listen + summary + '</div><div class="l-wrap l-side">' + photo + grows + changed + "</div></div>",
+        2: photo + '<div class="l-wrap l-row">' + head + grows + "</div>" + quote + listen + '<div class="l-wrap l-row2">' + summary + changed + "</div>",
+        3: '<div class="l-wrap l-top">' + photo + '<div class="l-wrap l-right">' + head + listen + grows + "</div></div>" + quote + '<div class="l-wrap l-row2">' + changed + summary + "</div>",
+        4: '<div class="l-wrap l-top">' + changed + photo + grows + "</div>" + head + quote + listen + summary
+      }[L] + foot;
+
+      /* under the sheet: small taped polaroids for the previous and next stories, and "All stories" */
+      var pagerPol = function (o, dir) {
+        var label = (dir === "prev" ? "Previous story: " : "Next story: ") + o.name + ", " + o.province;
+        return '<a class="pg-pol pg-' + dir + '" href="story.html?id=' + encodeURIComponent(o.id) + '" aria-label="' + esc(label) + '">' +
+          '<span class="tape ' + (dir === "prev" ? "t-mint" : "t-pink") + '"></span>' +
+          '<span class="pg-pic" style="background:' + esc(o.tint) + '">' +
+            (o.photo ? '<img src="' + esc(o.photo) + '" alt="" loading="lazy">' : '<span class="initial" aria-hidden="true">' + esc(o.name.charAt(0)) + "</span>") + "</span>" +
+          '<span class="pg-name marker">' + (dir === "prev" ? "← " + esc(o.name) : esc(o.name) + " →") + "</span>" +
+          '<span class="pg-prov">' + esc(o.province) + "</span></a>";
+      };
+      book.insertAdjacentHTML("afterend",
         '<nav class="pager" aria-label="More stories">' +
-          '<a href="story.html?id=' + encodeURIComponent(prev.id) + '">← ' + esc(prev.name) + "</a>" +
-          '<a href="index.html#stories">All stories</a>' +
-          '<a href="story.html?id=' + encodeURIComponent(next.id) + '">' + esc(next.name) + " →</a>" +
-        "</nav>";
+          pagerPol(prev, "prev") +
+          '<a class="pg-all marker" href="index.html#stories">All stories</a>' +
+          pagerPol(next, "next") +
+        "</nav>");
+
+      /* the clip: play/pause, time, and the waveform filling in as it plays */
+      if (s.audio) {
+        var bar = sheet.querySelector(".listen"), btn = bar.querySelector(".lplay"), timeEl = bar.querySelector(".ltime"), barEls = bar.querySelectorAll(".wave i");
+        var clip = new Audio();
+        clip.preload = "metadata";
+        var fmt = function (t) { t = Math.floor(t || 0); return Math.floor(t / 60) + ":" + ("0" + t % 60).slice(-2); };
+        var tick = function () {
+          var d = isFinite(clip.duration) ? clip.duration : 0, n = d ? Math.round(clip.currentTime / d * barEls.length) : 0;
+          timeEl.textContent = fmt(clip.currentTime) + " / " + fmt(d);
+          barEls.forEach(function (el, k) { el.classList.toggle("on", k < n); });
+        };
+        clip.addEventListener("loadedmetadata", tick);
+        clip.addEventListener("timeupdate", tick);
+        clip.addEventListener("play", function () { btn.innerHTML = pauseSVG("currentColor"); btn.setAttribute("aria-label", pauseLabel(s)); });
+        clip.addEventListener("pause", function () { btn.innerHTML = playSVG("currentColor"); btn.setAttribute("aria-label", playLabel(s)); });
+        clip.addEventListener("ended", function () { clip.currentTime = 0; tick(); });
+        clip.addEventListener("error", function () { bar.classList.add("off"); btn.disabled = true; timeEl.textContent = "Clip coming soon"; });
+        btn.addEventListener("click", function () {
+          if (!clip.paused) { clip.pause(); return; }
+          var p = clip.play();
+          if (p && p.catch) p.catch(function () {});
+        });
+        clip.src = s.audio;
+      }
     }
   }
 })();
