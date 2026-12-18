@@ -1,4 +1,4 @@
-/* Market Stories: theme switch, the story carousel, and the story page.
+/* Stori blong Kaikai: theme switch, the story carousel, and the story page.
    Plain JavaScript, no libraries, no build step. */
 (function () {
   "use strict";
@@ -156,7 +156,7 @@
     if (!s) { sheet.innerHTML = "<p>Story not found.</p>"; }
     else {
       var prev = STORIES[(idx - 1 + STORIES.length) % STORIES.length], next = STORIES[(idx + 1) % STORIES.length];
-      document.title = s.name + ", " + s.province + " · Market Stories";
+      document.title = s.name + ", " + s.province + " | Stori blong Kaikai";
 
       /* which notebook: story.layout (1-4), or take the four in turn by position in the list */
       var L = [1, 2, 3, 4].indexOf(Number(s.layout)) >= 0 ? Number(s.layout) : (idx % 4) + 1;

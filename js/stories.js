@@ -1,5 +1,5 @@
 /*
-  Market Stories: the story list.
+  Stori blong Kaikai: the story list.
 
   Every vendor is one entry. To add a real story, copy an entry, fill it in,
   and put the files in media/photos and media/audio (see README.md).

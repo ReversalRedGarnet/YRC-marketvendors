@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Market Stories: a static GitHub Pages site for A.D. Orihao's Yumi Rise Collective (PISFCC) Climate Impact Project. It is an online gallery of Solomon Islands market vendors' stories, in English.
+Stori blong Kaikai: a static GitHub Pages site for A.D. Orihao's Yumi Rise Collective (PISFCC) Climate Impact Project. It is an online gallery of Solomon Islands market vendors' stories, in English.
 
 ## How to work
 
@@ -68,6 +68,7 @@ ADDING-A-STORY.md step-by-step checklist for adding a story, from consent to com
 - **Load order on every page:** `boot.js` loads synchronously in `<head>`, then Google Fonts, then `style.css`. `stories.js` and then `site.js` load at the end of `<body>`.
 - **Theme state:** `boot.js` reads the `localStorage` key `ms-theme` (`night`/`light`, falling back to `prefers-color-scheme`) and sets it as `data-theme` on `<html>`. CSS keys off that attribute. `site.js` wires the `.mode` button, saves the choice and updates the button's `aria-label`.
 - **Shared header and footer:** the nav header and footer are copied into each of the three HTML pages. A change to them must be made in all three. Each page marks its own nav link with `aria-current="page"`.
+- **Logo:** "Stori blong" (`.logo-pre`) plus the "Kaikai" torn strip; below 360px only the strip shows, and the link's `aria-label` keeps the full name.
 - **Story data (`js/stories.js`):** each entry has `id`, `name`, `province`, `photo`, `audio`, `tint`, `accent`, plus `quote`, `changed` and `summary` as `{ en, pis }`. The story page also uses `layout` (1–4), `grows`, `photoAlt`, `recordedBy`, `photoBy`, and for the audio `audioLang`, `audioEn`, `captions`, `transcript` (`en` and `pis` are arrays of lines) and `voiceBy`. `approved` is in the data but not shown. Only `en` is shown; `pis` is kept for a possible Pijin version. `sample: true` marks placeholders, which are deleted before launch. The comment at the top of the file documents every field, and a blank entry at the bottom is ready to copy.
 - **`js/site.js` sections, each running only if its element exists:**
   - Hero polaroids: `[data-hero-pic="N"]` shows story N's photo, or its initial on its tint.

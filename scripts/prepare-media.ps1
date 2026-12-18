@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  Cleans and compresses vendor photos and audio clips for Market Stories.
+  Cleans and compresses vendor photos and audio clips for Stori blong Kaikai.
 
 .DESCRIPTION
   Reads ORIGINALS from a folder outside this repo. It never changes, moves or deletes them.

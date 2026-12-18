@@ -1,4 +1,4 @@
-# Market Stories
+# Stori blong Kaikai
 
 How the people who feed our towns are living with a changing climate. An online gallery of Solomon Islands market vendors' stories: portraits, short audio clips, quotes and a "what has changed" line.
 
