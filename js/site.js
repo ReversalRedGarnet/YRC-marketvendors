@@ -9,23 +9,43 @@
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function lang() { return root.getAttribute("data-lang") === "pis" ? "pis" : "en"; }
   function other(l) { return l === "pis" ? "en" : "pis"; }
+  function tr(en, pis) { return lang() === "pis" ? pis : en; }
   var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var listeners = []; /* run after every language change, so JS-made text redraws */
 
   /* ---------- theme ---------- */
+  function modeLabel() {
+    var b = document.querySelector(".mode");
+    if (!b) return;
+    if (root.getAttribute("data-theme") === "night") b.setAttribute("aria-label", tr("Switch to light mode", "Chenisim go long laet mod"));
+    else b.setAttribute("aria-label", tr("Switch to night mode", "Chenisim go long naet mod"));
+  }
   function setTheme(t) {
     root.setAttribute("data-theme", t);
     store("ms-theme", t);
-    var b = document.querySelector(".mode");
-    if (b) b.setAttribute("aria-label", t === "night" ? "Switch to light mode" : "Switch to night mode");
+    modeLabel();
   }
   var modeBtn = document.querySelector(".mode");
   if (modeBtn) {
     setTheme(root.getAttribute("data-theme") || "night");
     modeBtn.addEventListener("click", function () { setTheme(root.getAttribute("data-theme") === "night" ? "light" : "night"); });
   }
+  listeners.push(modeLabel);
+
+  /* ---------- aria-labels written in the HTML ---------- */
+  function htmlLabels() {
+    var mainNav = document.querySelector(".nav nav");
+    if (mainNav) mainNav.setAttribute("aria-label", tr("Main", "Main nav"));
+    var c = document.getElementById("carousel");
+    if (!c) return;
+    c.setAttribute("aria-label", tr("Vendor stories", "Olketa stori blong pipol long maket"));
+    var p = c.querySelector(".prev"), n = c.querySelector(".next");
+    if (p) p.setAttribute("aria-label", tr("Spin back to the previous story", "Raonem go bak long stori bifoa"));
+    if (n) n.setAttribute("aria-label", tr("Spin the carousel to the next story", "Raonem go long nekis stori"));
+  }
+  listeners.push(htmlLabels);
 
   /* ---------- language ---------- */
-  var listeners = [];
   function setLang(l) {
     root.setAttribute("data-lang", l);
     root.setAttribute("lang", l === "pis" ? "pis" : "en");
@@ -39,8 +59,11 @@
   setLang(lang());
 
   /* ---------- shared bits ---------- */
+  function portrait(s) { return tr("Portrait of " + s.name, "Foto blong " + s.name); }
+  function playLabel(s) { return tr("Play " + s.name + "’s story", "Plei stori blong " + s.name); }
+  function pauseLabel(s) { return tr("Pause " + s.name + "’s story", "Stopem stori blong " + s.name); }
   function picHTML(s, size) {
-    if (s.photo) return '<img src="' + esc(s.photo) + '" alt="Portrait of ' + esc(s.name) + '" loading="lazy">';
+    if (s.photo) return '<img src="' + esc(s.photo) + '" alt="' + esc(portrait(s)) + '" loading="lazy">';
     return '<span class="initial" aria-hidden="true"' + (size ? ' style="font-size:' + size + 'px"' : "") + ">" + esc(s.name.charAt(0)) + "</span>";
   }
   var audio = null, playingId = null;
@@ -54,20 +77,24 @@
       if (audio && playingId === s.id && !audio.paused) { audio.pause(); return; }
       if (audio) audio.pause();
       audio = new Audio(s.audio); playingId = s.id;
-      audio.addEventListener("play", function () { btn.innerHTML = pauseSVG(s.accent); btn.setAttribute("aria-label", "Pause " + s.name + "\u2019s story"); });
-      audio.addEventListener("pause", function () { btn.innerHTML = playSVG(s.accent); btn.setAttribute("aria-label", "Play " + s.name + "\u2019s story"); });
+      audio.addEventListener("play", function () { btn.innerHTML = pauseSVG(s.accent); btn.setAttribute("aria-label", pauseLabel(s)); });
+      audio.addEventListener("pause", function () { btn.innerHTML = playSVG(s.accent); btn.setAttribute("aria-label", playLabel(s)); });
       audio.addEventListener("ended", function () { btn.innerHTML = playSVG(s.accent); });
       audio.play();
     };
   }
 
   /* ---------- hero polaroids ---------- */
-  document.querySelectorAll("[data-hero-pic]").forEach(function (el) {
-    var s = STORIES[Number(el.getAttribute("data-hero-pic"))];
-    if (!s) return;
-    el.style.background = s.tint;
-    el.innerHTML = picHTML(s);
-  });
+  function drawHero() {
+    document.querySelectorAll("[data-hero-pic]").forEach(function (el) {
+      var s = STORIES[Number(el.getAttribute("data-hero-pic"))];
+      if (!s) return;
+      el.style.background = s.tint;
+      el.innerHTML = picHTML(s);
+    });
+  }
+  listeners.push(drawHero);
+  drawHero();
 
   /* ---------- carousel ---------- */
   var stage = document.getElementById("carousel");
@@ -95,7 +122,7 @@
         '<span class="flag" style="background:' + flags[j % flags.length] + '"></span>' + extra + "</div>";
     }
     STORIES.forEach(function (s, i) {
-      html += '<button class="wcard" type="button" data-i="' + i + '" aria-label="Spin to ' + esc(s.name) + ", " + esc(s.province) + '" style="left:' + -cardW / 2 + "px;top:" + -cardH / 2 +
+      html += '<button class="wcard" type="button" data-i="' + i + '" style="left:' + -cardW / 2 + "px;top:" + -cardH / 2 +
         "px;width:" + cardW + "px;height:" + cardH + 'px">' +
         '<span class="tape ' + tapes[i % 4] + '" style="transform:rotate(' + (i % 2 ? 4 : -5) + 'deg)"></span>' +
         '<span class="pic" style="background:' + s.tint + '">' + picHTML(s, 56) + "</span>" +
@@ -117,6 +144,9 @@
         c.style.transform = "rotateY(" + -i * a + "deg) translateZ(" + Math.round(R + 6) + "px) rotateZ(" + (i % 2 ? 2.2 : -1.8) + "deg) scale(" + (on ? 1.07 : 0.96) + ")";
         c.style.filter = on ? "none" : "brightness(0.78) saturate(0.85)";
         if (on) c.setAttribute("aria-current", "true"); else c.removeAttribute("aria-current");
+        var cs = STORIES[i], img = c.querySelector("img");
+        c.setAttribute("aria-label", tr("Spin to " + cs.name + ", " + cs.province, "Raonem go long " + cs.name + ", " + cs.province));
+        if (img) img.alt = portrait(cs);
       });
       var s = STORIES[act], l = lang();
       focus.style.boxShadow = "10px 10px 0 " + s.accent;
@@ -127,8 +157,9 @@
       focus.querySelector(".name").textContent = s.name;
       focus.querySelector(".read").setAttribute("href", "story.html?id=" + encodeURIComponent(s.id));
       var pb = focus.querySelector(".play");
-      pb.innerHTML = playSVG(s.accent);
-      pb.setAttribute("aria-label", "Play " + s.name + "\u2019s story");
+      var playing = audio && playingId === s.id && !audio.paused;
+      pb.innerHTML = playing ? pauseSVG(s.accent) : playSVG(s.accent);
+      pb.setAttribute("aria-label", playing ? pauseLabel(s) : playLabel(s));
       wirePlay(pb, s);
       counter.textContent = (act + 1) + (l === "pis" ? " long " : " of ") + N;
       if (pop && !reduceMotion) { focus.classList.remove("pop"); void focus.offsetWidth; focus.classList.add("pop"); }
@@ -167,7 +198,7 @@
     if (idx < 0) idx = 0;
     var drawStory = function () {
       var s = STORIES[idx], l = lang();
-      if (!s) { page.innerHTML = "<p>Story not found.</p>"; return; }
+      if (!s) { page.innerHTML = "<p>" + esc(tr("Story not found.", "Mifala no faendem disfala stori.")) + "</p>"; return; }
       var prev = STORIES[(idx - 1 + STORIES.length) % STORIES.length], next = STORIES[(idx + 1) % STORIES.length];
       document.title = s.name + ", " + s.province + " \u00B7 Market Stories";
       page.innerHTML =
@@ -184,7 +215,7 @@
         "</div>" +
         '<div class="changed-line">' + esc(s.changed[l]) + "</div>" +
         "<p>" + esc(s.summary[l]) + "</p>" +
-        '<nav class="pager" aria-label="More stories">' +
+        '<nav class="pager" aria-label="' + esc(tr("More stories", "Moa stori")) + '">' +
           '<a href="story.html?id=' + encodeURIComponent(prev.id) + '">\u2190 ' + esc(prev.name) + "</a>" +
           '<a href="index.html#stories">' + (l === "pis" ? "Evri stori" : "All stories") + "</a>" +
           '<a href="story.html?id=' + encodeURIComponent(next.id) + '">' + esc(next.name) + " \u2192</a>" +
