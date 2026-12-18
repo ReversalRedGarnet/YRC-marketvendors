@@ -57,7 +57,10 @@ js/stats.js       GoatCounter visits (/story/{id}) and plays (play/{id}); loads 
 media/photos/     portraits named by story id (rose.jpg); README has prep rules
 media/audio/      short clips named by story id (rose.mp3); README has prep rules
 media/captions/   English captions for the clips (rose.vtt); README has the format
+media/share/default.jpg  1200x630 link-preview image every share page uses for now
+s/{id}/index.html generated share pages: preview tags for social media, then a redirect to story.html?id={id}; don't edit by hand
 scripts/prepare-media.ps1  strips metadata from and compresses photos/audio from an originals folder outside the repo into media/ (dry run unless -Apply)
+scripts/build-share-pages.ps1  writes s/{id}/ from js/stories.js (skips samples unless -IncludeSamples) and removes its own stale folders; it also writes the site-wide preview tags between the "preview tags" markers in the three main pages' <head>; the site address is -SiteUrl at the top
 favicon.svg
 README.md         how to add/remove stories, prepare media and publish
 ADDING-A-STORY.md step-by-step checklist for adding a story, from consent to commit

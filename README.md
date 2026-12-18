@@ -51,7 +51,9 @@ The carousel sizes itself to however many stories there are (up to 15 fits well)
 
 ## Removing a story
 
-Delete its entry from `js/stories.js` and its files from `media/`. The files then disappear from the site, but they stay in the repository's history. If a vendor asks for full removal, the history has to be rewritten (for example with `git filter-repo`).
+Delete its entry from `js/stories.js` and its files from `media/`. Then run `powershell -ExecutionPolicy Bypass -File scripts\build-share-pages.ps1` and commit, so its share folder in `s/` is removed too.
+
+The files then disappear from the site, but they stay in the repository's history. If a vendor asks for full removal, the history has to be rewritten (for example with `git filter-repo`).
 
 ## Still to check
 

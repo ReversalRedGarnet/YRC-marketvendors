@@ -57,7 +57,8 @@ Only the short clip is published. `.gitignore` blocks the usual raw formats and 
 ## 6. Commit and push
 
 - [ ] Every field is filled in, `approved` is set, there is no `sample: true` and no `[bracketed]` placeholder left.
-- [ ] `git status` shows only the change to `js/stories.js` and this story's files in `media/`.
+- [ ] Run `powershell -ExecutionPolicy Bypass -File scripts\build-share-pages.ps1` to make the story's share page, `s/{id}/index.html` (the link to post on social media). Commit the `s/` folder with the story.
+- [ ] `git status` shows only the change to `js/stories.js`, this story's files in `media/` and its folder in `s/`.
 - [ ] Commit and push. The live site updates a minute or two later.
 
 To take a story down later, see "Removing a story" in `README.md`.
