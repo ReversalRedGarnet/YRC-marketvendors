@@ -112,5 +112,6 @@ ADDING-A-STORY.md step-by-step checklist for adding a story, from consent to com
     - `.nb-credit`
     - `.pager` with `.pg-pol` and `.pg-all` under the sheet
   - **Wide screens (1000px and up):** the full layouts, using the `.l-*` wrappers.
-  - **Narrower screens:** the wrappers turn into `display: contents`, and the `.p-*` classes set one column in this order: photo, name, quote, audio, the two notes side by side, summary, credit.
-  - **Phones (640px and narrower):** smaller holes and margin, and the tabs move to the top edge.
+  - **Narrower screens:** the wrappers turn into `display: contents`, and the `.p-*` classes set one column in this order: photo, name, quote, audio, the two notes side by side (stacked at 400px and narrower), summary, credit.
+  - **Phones (640px and narrower):** smaller holes and margin, and the tabs move to the top edge. At 400px and narrower the two notes stack full width, one under the other.
+  - **Name fitting:** `.nb-inner` is a size container at all widths. Once the fonts load, `site.js` measures the longest unbroken piece of the name (split at spaces and after hyphens) into `--fw` on the `h1`, and CSS sets the name to `min(--h1, --room / --fw)`, with `--h1` and `--room` set per layout. So the name wraps only at spaces or after a hyphen and never runs past its box. The "From {province}" line (`.nb-home`) shrinks the same way, from 24px.

@@ -251,6 +251,24 @@
         4: '<div class="l-wrap l-top">' + changed + photo + grows + "</div>" + head + quote + listen + summary
       }[L] + foot;
 
+      /* the name and the "From" line: the longest unbroken piece of each (a word, or a part up to its hyphen) as --fw, in em of its font.
+         The CSS keeps that piece inside the room the layout gives it (see .nb h1). Measured again once the fonts are in. */
+      var fit = function () {
+        var ctx = document.createElement("canvas").getContext("2d");
+        if (!ctx) return;
+        var widest = function (el, font, text) {
+          if (!el) return;
+          var w = 0;
+          ctx.font = "100px " + font;
+          text.replace(/-/g, "- ").split(/\s+/).forEach(function (p) { w = Math.max(w, ctx.measureText(p).width / 100); });
+          el.style.setProperty("--fw", (Math.ceil(w * 1010) / 1000).toFixed(3));
+        };
+        widest(sheet.querySelector("h1"), "Knewave, cursive", s.name);
+        widest(sheet.querySelector(".nb-home"), "'Permanent Marker', cursive", "From " + s.province);
+      };
+      fit();
+      if (document.fonts) Promise.all([document.fonts.load("100px Knewave"), document.fonts.load("100px 'Permanent Marker'")]).then(fit);
+
       /* under the sheet: small taped polaroids for the previous and next stories, and "All stories" */
       var pagerPol = function (o, dir) {
         var aria = (dir === "prev" ? "Previous story: " : "Next story: ") + o.name + ", " + label(o);
