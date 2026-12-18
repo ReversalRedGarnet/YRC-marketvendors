@@ -55,6 +55,7 @@ js/site.js        night/light switch, hero polaroids, carousel, story page
 media/photos/     portraits named by story id (rose.jpg); README has prep rules
 media/audio/      short clips named by story id (rose.mp3); README has prep rules
 media/captions/   English captions for the clips (rose.vtt); README has the format
+scripts/prepare-media.ps1  strips metadata from and compresses photos/audio from an originals folder outside the repo into media/ (dry run unless -Apply)
 favicon.svg
 README.md         how to add/remove stories, prepare media and publish
 ADDING-A-STORY.md step-by-step checklist for adding a story, from consent to commit

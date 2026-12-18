@@ -14,7 +14,9 @@ The repository is public and git keeps every file it has ever held, even after y
 
 ## 2. Photo and audio
 
-Work on copies outside the repo, or in a folder named `raw/` or `originals/`, which git ignores.
+Keep the originals outside the repo, in a folder of their own, and work on copies. `.gitignore` blocks folders named `raw/` and `originals/`, but that is only a second safety net, not a place to keep them.
+
+- [ ] **Shortcut:** `scripts\prepare-media.ps1` does the photo and audio stripping, compressing and checks below in one go, from a folder outside the repo: `powershell -ExecutionPolicy Bypass -File scripts\prepare-media.ps1 -InputFolder "D:\originals"`, then again with `-Apply`.
 
 - [ ] **Photo:** strip its metadata (GPS location, phone or camera model, date) before it goes anywhere near the repo:
   `exiftool -all= -overwrite_original rose.jpg`
