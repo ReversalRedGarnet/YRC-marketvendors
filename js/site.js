@@ -186,17 +186,35 @@
 
       var quote = '<p class="nb-quote brush p-quote">“' + esc(s.quote.en) + "”</p>";
 
-      /* audio bar: a waveform drawn from the story id, so it stays the same on every visit */
-      var bars = "", seed = 0;
-      for (var c = 0; c < s.id.length; c++) seed = (seed * 31 + s.id.charCodeAt(c)) % 233280;
-      for (var b = 0; b < 46; b++) {
-        seed = (seed * 9301 + 49297) % 233280;
-        bars += '<i style="height:' + Math.round(24 + 70 * Math.abs(Math.sin(b / 3.2 + seed / 9000)) * (0.55 + 0.45 * seed / 233280)) + '%"></i>';
-      }
-      var listen = '<div class="listen p-listen' + (s.audio ? "" : " off") + '" id="listen">' +
-        '<button class="lplay" type="button" aria-label="' + esc(playLabel(s)) + '"' + (s.audio ? "" : " disabled") + ">" + playSVG("currentColor") + "</button>" +
-        '<span class="wave" aria-hidden="true">' + bars + "</span>" +
-        '<span class="ltime marker">' + (s.audio ? "0:00 / 0:00" : "Clip coming soon") + "</span></div>";
+      /* audio: the original clip, plus an English voiceover in a second tab when story.audioEn is set,
+         and English captions (story.captions, a .vtt) for the original clip only */
+      var hasAudio = !!s.audio, hasEn = hasAudio && !!s.audioEn, hasCC = hasAudio && !!s.captions;
+      /* a waveform drawn from the story id (and "-en" for the voiceover), so it stays the same on every visit */
+      var waveHeights = function (key) {
+        var hs = [], seed = 0;
+        for (var c = 0; c < key.length; c++) seed = (seed * 31 + key.charCodeAt(c)) % 233280;
+        for (var b = 0; b < 46; b++) {
+          seed = (seed * 9301 + 49297) % 233280;
+          hs.push(Math.round(24 + 70 * Math.abs(Math.sin(b / 3.2 + seed / 9000)) * (0.55 + 0.45 * seed / 233280)));
+        }
+        return hs;
+      };
+      var tabs = !hasEn ? "" : '<div class="atabs" role="tablist" aria-label="Choose the audio">' +
+        '<button class="atab marker" type="button" role="tab" id="atab-0" aria-controls="listen-bar" aria-selected="true">' +
+          '<span class="t-long">Original' + (s.audioLang ? " · " + esc(s.audioLang) : "") + '</span><span class="t-short">' + esc(s.audioLang || "Original") + "</span></button>" +
+        '<button class="atab marker" type="button" role="tab" id="atab-1" aria-controls="listen-bar" aria-selected="false" tabindex="-1">' +
+          '<span class="t-long">English voiceover</span><span class="t-short">English</span></button></div>';
+      var listen = '<div class="nb-audio p-listen" id="listen"><div class="a-deck">' + tabs +
+        '<div class="listen' + (hasAudio ? "" : " off") + '" id="listen-bar"' + (hasEn ? ' role="tabpanel" aria-labelledby="atab-0"' : "") + ">" +
+          '<button class="lplay" type="button" aria-label="' + esc(playLabel(s)) + '"' + (hasAudio ? "" : " disabled") + ">" + playSVG("currentColor") + "</button>" +
+          '<span class="wave" aria-hidden="true">' + waveHeights(s.id).map(function (h) { return '<i style="height:' + h + '%"></i>'; }).join("") + "</span>" +
+          '<span class="ltime marker">' + (hasAudio ? "0:00 / 0:00" : "Clip coming soon") + "</span>" +
+          (hasCC ? '<button class="cc" type="button" aria-pressed="true" aria-label="Show English captions" hidden>CC</button>' : "") +
+        "</div></div>" +
+        (hasEn ? '<p class="a-hint a-credit" hidden>English voiceover' + (s.voiceBy ? " by " + esc(s.voiceBy) : "") + ", from " + name + "’s own words.</p>" : "") +
+        (hasCC ? '<p class="cap-strip torn" aria-live="polite" hidden><span class="cap-line"></span></p>' +
+                 '<p class="a-hint a-cchint" hidden>English captions show here while it plays.</p>' : "") +
+        "</div>";
 
       var note = function (kind, title, text) {
         if (!text) return "";
@@ -204,7 +222,15 @@
       };
       var grows = note("grows", "Grows", en(s.grows)), changed = note("changed", "What has changed", en(s.changed));
 
-      var summary = '<div class="nb-summary p-summary" id="story"><p>' + esc(en(s.summary)) + "</p></div>";
+      /* transcript: one line per item of transcript.en, under the summary; closed until asked for */
+      var lines = s.transcript && s.transcript.en ? [].concat(s.transcript.en) : [];
+      lines = lines.filter(function (t) { return t && String(t).trim(); });
+      var transcript = !lines.length ? "" : '<div class="nb-transcript">' +
+        '<button class="tr-toggle marker" type="button" aria-expanded="false" aria-controls="transcript">Read the full transcript</button>' +
+        '<div id="transcript" hidden><ol class="tr-list">' + lines.map(function (t) { return '<li><span class="tr-text">' + esc(t) + "</span></li>"; }).join("") + "</ol>" +
+        '<p class="tr-note">Translated from ' + esc(s.audioLang || "the original language") + '.<span class="tr-tap" hidden> Tap a line to play from there.</span></p></div></div>';
+
+      var summary = '<div class="nb-summary p-summary" id="story"><p>' + esc(en(s.summary)) + "</p>" + transcript + "</div>";
 
       var credit = [];
       if (s.recordedBy) credit.push("Recorded by " + esc(s.recordedBy) + ".");
@@ -236,29 +262,152 @@
           pagerPol(next, "next") +
         "</nav>");
 
-      /* the clip: play/pause, time, and the waveform filling in as it plays */
-      if (s.audio) {
-        var bar = sheet.querySelector(".listen"), btn = bar.querySelector(".lplay"), timeEl = bar.querySelector(".ltime"), barEls = bar.querySelectorAll(".wave i");
-        var clip = new Audio();
-        clip.preload = "metadata";
+      /* transcript toggle */
+      var trBtn = sheet.querySelector(".tr-toggle");
+      if (trBtn) trBtn.addEventListener("click", function () {
+        var open = trBtn.getAttribute("aria-expanded") !== "true";
+        trBtn.setAttribute("aria-expanded", String(open));
+        trBtn.textContent = open ? "Hide the transcript" : "Read the full transcript";
+        sheet.querySelector("#transcript").hidden = !open;
+      });
+
+      /* the player: play/pause, time and waveform for the selected clip; captions and transcript follow the original */
+      if (hasAudio) {
+        var wrap = sheet.querySelector(".nb-audio"), bar = wrap.querySelector(".listen"), btn = bar.querySelector(".lplay");
+        var timeEl = bar.querySelector(".ltime"), barEls = bar.querySelectorAll(".wave i"), tabEls = wrap.querySelectorAll(".atab");
+        var ccBtn = bar.querySelector(".cc"), strip = wrap.querySelector(".cap-strip"), capLine = strip && strip.querySelector(".cap-line");
+        var ccHint = wrap.querySelector(".a-cchint"), enCredit = wrap.querySelector(".a-credit");
+        var clips = [], cur = 0, cues = [], ccWanted = true, origStarted = false, lineBtns = [], raf = null;
         var fmt = function (t) { t = Math.floor(t || 0); return Math.floor(t / 60) + ":" + ("0" + t % 60).slice(-2); };
-        var tick = function () {
-          var d = isFinite(clip.duration) ? clip.duration : 0, n = d ? Math.round(clip.currentTime / d * barEls.length) : 0;
-          timeEl.textContent = fmt(clip.currentTime) + " / " + fmt(d);
-          barEls.forEach(function (el, k) { el.classList.toggle("on", k < n); });
+        var clip = function () { return clips[cur]; };
+        var cueText = function (c) { return c.text.replace(/<[^>]*>/g, ""); };
+        var setBtn = function (playing) {
+          btn.innerHTML = playing ? pauseSVG("currentColor") : playSVG("currentColor");
+          btn.setAttribute("aria-label", (playing ? pauseLabel(s) : playLabel(s)) + (cur ? " in English" : ""));
         };
-        clip.addEventListener("loadedmetadata", tick);
-        clip.addEventListener("timeupdate", tick);
-        clip.addEventListener("play", function () { btn.innerHTML = pauseSVG("currentColor"); btn.setAttribute("aria-label", pauseLabel(s)); });
-        clip.addEventListener("pause", function () { btn.innerHTML = playSVG("currentColor"); btn.setAttribute("aria-label", playLabel(s)); });
-        clip.addEventListener("ended", function () { clip.currentTime = 0; tick(); });
-        clip.addEventListener("error", function () { bar.classList.add("off"); btn.disabled = true; timeEl.textContent = "Clip coming soon"; });
-        btn.addEventListener("click", function () {
-          if (!clip.paused) { clip.pause(); return; }
-          var p = clip.play();
-          if (p && p.catch) p.catch(function () {});
+        var setOff = function (off) { bar.classList.toggle("off", off); btn.disabled = off; if (off) timeEl.textContent = "Clip coming soon"; };
+
+        var update = function () {
+          var a = clip(), d = isFinite(a.duration) ? a.duration : 0, t = a.currentTime, playing = !a.paused;
+          if (!a.failed) timeEl.textContent = fmt(t) + " / " + fmt(d);
+          var n = d ? Math.round(t / d * barEls.length) : 0;
+          barEls.forEach(function (el, k) { el.classList.toggle("on", k < n); });
+          /* the cue being spoken now; between cues, the one just finished */
+          var k = -1, last = -1;
+          if (cur === 0) cues.forEach(function (c, i) { if (t >= c.startTime && t < c.endTime) k = i; if (c.endTime <= t) last = i; });
+          lineBtns.forEach(function (b, i) { b.classList.toggle("on", cur === 0 && playing && i === k); });
+          if (strip) {
+            var cc = cur === 0 && ccWanted && cues.length > 0;
+            strip.hidden = !(cc && origStarted);
+            ccHint.hidden = !(cc && !origStarted);
+            if (cc && origStarted) {
+              var c = k >= 0 ? cues[k] : last >= 0 ? cues[last] : null;
+              var txt = c ? cueText(c) : "";
+              if (capLine.textContent !== txt) capLine.textContent = txt;
+              var p = !c ? 0 : k < 0 ? 100 : Math.min(100, (t - c.startTime) / Math.max(0.01, c.endTime - c.startTime) * 100);
+              capLine.style.setProperty("--p", p.toFixed(1) + "%");
+            }
+          }
+          if (enCredit) enCredit.hidden = cur !== 1;
+        };
+        /* smooth sweep while playing; with reduced motion, the timeupdate events (a few a second) are enough */
+        var loop = function () { raf = null; update(); if (!clip().paused && !reduceMotion) raf = requestAnimationFrame(loop); };
+
+        var makeClip = function (i, src, captions) {
+          var a = document.createElement("audio");
+          a.preload = "metadata";
+          if (captions) {
+            var tr = document.createElement("track");
+            tr.kind = "captions"; tr.srclang = "en"; tr.label = "English"; tr.src = captions;
+            a.appendChild(tr);
+            tr.addEventListener("load", function () {
+              cues = Array.prototype.slice.call(a.textTracks[0].cues || []);
+              if (!cues.length) return;
+              ccBtn.hidden = false;
+              setCC();
+              linkTranscript();
+            });
+            /* if the .vtt can't be loaded (some browsers refuse it when the page is opened from a folder),
+               there's simply no CC button and the transcript stays as plain lines */
+          }
+          ["loadedmetadata", "timeupdate", "seeked"].forEach(function (ev) { a.addEventListener(ev, function () { if (a === clip()) update(); }); });
+          a.addEventListener("play", function () {
+            if (a !== clip()) return;
+            if (i === 0) origStarted = true;
+            setBtn(true);
+            update();
+            if (!raf && !reduceMotion) raf = requestAnimationFrame(loop);
+          });
+          a.addEventListener("pause", function () { if (a === clip()) { setBtn(false); update(); } });
+          a.addEventListener("ended", function () { if (a !== clip()) return; a.currentTime = 0; if (i === 0) origStarted = false; update(); });
+          a.addEventListener("error", function () { a.failed = true; if (a === clip()) setOff(true); });
+          a.src = src;
+          wrap.appendChild(a);
+          if (captions) a.textTracks[0].mode = "hidden"; /* load the cues, but let us draw them */
+          clips[i] = a;
+          return a;
+        };
+
+        /* CC: on by default for the original, and kept as chosen; off (and unavailable) for the voiceover */
+        var setCC = function () {
+          if (!ccBtn) return;
+          ccBtn.setAttribute("aria-pressed", String(cur === 0 && ccWanted));
+          ccBtn.disabled = cur !== 0;
+          update();
+        };
+        if (ccBtn) ccBtn.addEventListener("click", function () { ccWanted = !ccWanted; setCC(); });
+
+        /* switching tabs stops playback, goes back to 0:00 and loads the other clip */
+        var select = function (i) {
+          if (i === cur) return;
+          var a = clip();
+          a.pause(); a.currentTime = 0;
+          if (cur === 0) origStarted = false;
+          cur = i;
+          if (!clips[i]) makeClip(i, s.audioEn, "");
+          clips[i].currentTime = 0;
+          tabEls.forEach(function (t, k) { t.setAttribute("aria-selected", String(k === i)); t.tabIndex = k === i ? 0 : -1; });
+          bar.setAttribute("aria-labelledby", "atab-" + i);
+          var hs = waveHeights(i ? s.id + "-en" : s.id);
+          barEls.forEach(function (el, k) { el.style.height = hs[k] + "%"; });
+          setOff(!!clips[i].failed);
+          setBtn(false);
+          setCC();
+          update();
+        };
+        tabEls.forEach(function (t, k) {
+          t.addEventListener("click", function () { select(k); });
+          t.addEventListener("keydown", function (e) {
+            var n = { ArrowRight: k + 1, ArrowLeft: k - 1, Home: 0, End: tabEls.length - 1 }[e.key];
+            if (n === undefined) return;
+            e.preventDefault();
+            n = (n + tabEls.length) % tabEls.length;
+            tabEls[n].focus();
+            select(n);
+          });
         });
-        clip.src = s.audio;
+
+        var play = function () { var p = clip().play(); if (p && p.catch) p.catch(function () {}); };
+        btn.addEventListener("click", function () { if (!clip().paused) clip().pause(); else play(); });
+        /* a transcript line: switch to the original if needed, seek to the line's cue and play */
+        var playFrom = function (t) { select(0); clip().currentTime = t; play(); };
+
+        /* once the captions load: transcript line n = cue n, each showing its start time and playing from there */
+        var linkTranscript = function () {
+          var list = sheet.querySelector(".tr-list");
+          if (!list || cues.length !== lines.length) return;
+          list.innerHTML = lines.map(function (t, i) {
+            return '<li><button class="tr-line" type="button"><span class="tr-time marker">' + fmt(cues[i].startTime) + '</span><span class="tr-text">' + esc(t) + "</span></button></li>";
+          }).join("");
+          lineBtns = Array.prototype.slice.call(list.querySelectorAll(".tr-line"));
+          lineBtns.forEach(function (b, i) { b.addEventListener("click", function () { playFrom(cues[i].startTime); }); });
+          sheet.querySelector(".tr-tap").hidden = false;
+        };
+
+        /* opened straight from a folder (file://), browsers refuse to load a .vtt and log an error,
+           so skip it there: no CC, and the transcript stays plain */
+        var ccSrc = hasCC && location.protocol !== "file:" ? s.captions : "";
+        makeClip(0, s.audio, ccSrc);
       }
     }
   }

@@ -47,6 +47,7 @@ Only the short clip is published. `.gitignore` blocks the usual raw formats and 
 ## 5. Vendor approval (before anything is committed)
 
 - [ ] Show the vendor their story offline, on a phone, from a local copy of the site: the site works straight from the folder, no internet needed. Open `story.html?id=rose`, play the clip, read the text with them.
+  Previews from a folder show the full transcript but no live captions. To see captions in a preview, run `python -m http.server` in the site folder and open http://localhost:8000.
 - [ ] Make any changes they ask for.
 - [ ] Once they approve, set `approved` to today's date: `"YYYY-MM-DD"`.
 - [ ] If they don't approve, don't add the story. Delete its files and entry.
