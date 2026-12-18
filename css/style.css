@@ -438,7 +438,7 @@ html, body { overflow-x: hidden; }
 /* narrow screens: the headings and text reach the corner doodles, so tuck those doodles into the sheet's corners
    (!important because their positions are inline styles in the HTML) */
 @media (max-width: 767px) {
-  .hero > .doodle.c1, .stories > .doodle.c2, .plain > .doodle:first-of-type { top: -24px !important; right: -10px !important; }
+  .hero > .doodle.c1, .stories > .doodle.c2, .changed > .doodle.c2, .plain > .doodle:first-of-type { top: -24px !important; right: -10px !important; }
   .plain > .doodle:last-of-type { bottom: -20px !important; right: 48px !important; }
   .plain > .doodle:nth-of-type(2) { left: -24px !important; bottom: -30px !important; }
   .nb > .doodle.c1 { top: -24px !important; right: -10px !important; left: auto !important; }
@@ -454,6 +454,16 @@ html, body { overflow-x: hidden; }
   .foot { margin: 0; }
   .sec-title, .changed h2 { font-size: 42px; }
   .focus .pic { flex-basis: 100%; height: 220px; }
+  /* the gap under the nav is too short for its doodles here (the next sheet's tape fills it), so they straddle the nav's bottom edge */
+  .nav > .doodle { bottom: -18px !important; }
+  /* the sheets reach the screen edges here: bring the doodles that hung off them back on screen
+     (the pineapple goes into the gap above the footer: on the footer paper it is the same colour as the paper) */
+  .foot > .doodle:first-of-type { left: 16% !important; top: -46px !important; }
+  .foot > .doodle:last-of-type { left: 16px !important; }
+  .changed > .doodle:last-of-type { right: -10px !important; }
+  .stories > .doodle.c4 { left: -14px !important; }
+  /* keep the changed sheet's top cloud clear of the stories sheet's coconut */
+  .changed > .doodle:first-of-type { left: 27% !important; }
 }
 @media (max-width: 720px) { .nav .inner { padding-top: 30px; padding-bottom: 30px; } }
 /* the smallest phones: the full name would push the "Kaikai" strip onto a second line, so show only the strip

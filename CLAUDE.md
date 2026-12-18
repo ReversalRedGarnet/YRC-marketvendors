@@ -27,7 +27,7 @@ Stori blong Kaikai: a static GitHub Pages site for A.D. Orihao's Yumi Rise Colle
 - **Fonts:** Knewave for headlines and quotes (`.brush`), Permanent Marker for names, stickers and the nav (`.marker`), DM Sans for body text. No serif fonts.
 - **Themes:** night and light, both defined as CSS variables at the top of `css/style.css`. Anything new must work in both. Use the variables, not new hard-coded colours, where a colour changes between themes.
 - **Text:** running text stays in a single column. No headings with small labels or eyebrow lines above or below them. No cards with a thin coloured bar down one side.
-- **Doodles:** plants, food and weather, plus advocacy ones (megaphone, microphone, clipboard) on the About page only. Only in corners and the gaps between sections, never over text. One variable, `--doodle-scale` (0.8) in `style.css`, sets the size of them all.
+- **Doodles:** plants, food and weather, plus advocacy ones (megaphone, microphone, clipboard) on the About page only. Only in corners and the gaps between sections, never over text. One variable, `--doodle-scale` (0.8) in `style.css`, sets the size of them all. A later sheet paints over the one before it, so a doodle must not hang into the next sheet; at 720px and narrower, rules in the phone media query keep them on screen and clear of the next sheet's tape.
 
 ## Accessibility
 
