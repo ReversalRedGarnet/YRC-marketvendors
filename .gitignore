@@ -1,0 +1,20 @@
+# Never commit raw material: git history keeps deleted files forever.
+raw/
+originals/
+consent/
+interviews/
+*.wav
+*.aif
+*.aiff
+*.flac
+*.m4a
+*.mov
+*.MOV
+*.mp4
+*.heic
+*.HEIC
+*.CR2
+*.NEF
+*.DNG
+.DS_Store
+Thumbs.db
