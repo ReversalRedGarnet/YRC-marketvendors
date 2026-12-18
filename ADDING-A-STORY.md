@@ -45,6 +45,7 @@ Only the short clip is published. `.gitignore` blocks the usual raw formats and 
 - [ ] Put the files in `media/photos/`, `media/audio/` and `media/captions/`.
 - [ ] In `js/stories.js`, copy the blank entry at the bottom, paste it above that comment and remove the comment marks.
 - [ ] Fill in every field. The comment at the top of the file explains each one. Leave `approved` as `""` for now.
+- [ ] `summary`: separate paragraphs with a blank line, written as `\n\n` inside the string.
 - [ ] If you started from a sample entry instead, delete its `sample: true`.
 
 ## 5. Vendor approval (before anything is committed)

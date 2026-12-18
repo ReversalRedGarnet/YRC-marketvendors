@@ -276,6 +276,7 @@ html, body { overflow-x: hidden; }
 .nb-quote { margin: 0; line-height: 1.1; text-wrap: balance; }
 .nb-summary { max-width: 620px; font-size: 18px; line-height: 1.9; scroll-margin-top: 32px; }
 .nb-summary p { margin: 0; }
+.nb-summary p + p { margin-top: 1em; }
 .nb-credit { margin: 16px 0 0; font-size: 14px; color: #5A544B; }
 .nb-credit .sample-flag { margin-left: 8px; }
 .nb-pol { position: relative; background: #FFFFFF; padding: 12px 12px 16px; box-shadow: 0 18px 36px rgba(0,0,0,0.28); }

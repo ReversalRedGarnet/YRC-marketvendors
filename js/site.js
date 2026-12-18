@@ -27,26 +27,61 @@
   function pauseLabel(s) { return "Pause " + s.name + "’s story"; }
   /* the label a vendor goes by: the market where they sell, or their home province if no market is set */
   function label(s) { return s.market || s.province; }
+  /* a story photo, or ph (the placeholder that place shows with no photo) when there is none. A photo that fails to load
+     (a wrong or missing file) swaps itself for ph, which is aria-hidden like the no-photo state, so only one is read out;
+     the failed path is remembered, so a redraw goes straight to ph */
+  var badPhoto = {};
+  function photoHTML(src, alt, ph, more) {
+    if (!src || badPhoto[src]) return ph;
+    return '<img src="' + esc(src) + '" alt="' + esc(alt) + '"' + (more || "") + ' data-ph="' + esc(ph) + '">';
+  }
+  document.addEventListener("error", function (e) {
+    var img = e.target;
+    if (!img || img.tagName !== "IMG" || !img.hasAttribute("data-ph")) return;
+    badPhoto[img.getAttribute("src")] = true;
+    img.outerHTML = img.getAttribute("data-ph");
+  }, true);
   function picHTML(s, size) {
-    if (s.photo) return '<img src="' + esc(s.photo) + '" alt="Portrait of ' + esc(s.name) + '" loading="lazy">';
-    return '<span class="initial" aria-hidden="true"' + (size ? ' style="font-size:' + size + 'px"' : "") + ">" + esc(s.name.charAt(0)) + "</span>";
+    var initial = '<span class="initial" aria-hidden="true"' + (size ? ' style="font-size:' + size + 'px"' : "") + ">" + esc(s.name.charAt(0)) + "</span>";
+    return photoHTML(s.photo, "Portrait of " + s.name, initial, ' loading="lazy"');
   }
   var audio = null, playingId = null;
   function playSVG(color) { return '<svg aria-hidden="true" viewBox="0 0 24 24" fill="' + color + '"><path d="M7 4l13 8-13 8z"/></svg>'; }
   function pauseSVG(color) { return '<svg aria-hidden="true" viewBox="0 0 24 24" fill="' + color + '"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>'; }
+  /* clips that failed to load, and clips already checked: the focus card checks only its front story's clip (metadata only) */
+  var badClip = {}, checkedClip = {};
   function wirePlay(btn, s) {
     if (!btn) return;
-    if (!s.audio) { btn.hidden = true; return; }
+    btn.setAttribute("data-story", s.id);
+    if (!s.audio || badClip[s.audio]) { btn.hidden = true; return; }
     btn.hidden = false;
+    var mine = function () { return btn.getAttribute("data-story") === s.id; };
+    var showPlay = function () { if (mine()) { btn.innerHTML = playSVG(s.accent); btn.setAttribute("aria-label", playLabel(s)); } };
+    /* the clip won't load: back to "play", and hidden like a story with no audio while this story is in front */
+    var fail = function (a) {
+      badClip[s.audio] = true;
+      if (a && audio === a) { audio = null; playingId = null; }
+      showPlay();
+      if (mine()) btn.hidden = true;
+    };
+    if (!checkedClip[s.audio]) {
+      checkedClip[s.audio] = true;
+      var probe = new Audio(); probe.preload = "metadata";
+      probe.addEventListener("error", function () { fail(null); });
+      probe.src = s.audio;
+    }
     btn.onclick = function () {
       if (audio && playingId === s.id && !audio.paused) { audio.pause(); return; }
       if (audio) audio.pause();
-      audio = new Audio(s.audio); playingId = s.id;
-      audio.addEventListener("play", function () { btn.innerHTML = pauseSVG(s.accent); btn.setAttribute("aria-label", pauseLabel(s)); });
-      audio.addEventListener("pause", function () { btn.innerHTML = playSVG(s.accent); btn.setAttribute("aria-label", playLabel(s)); });
-      audio.addEventListener("ended", function () { btn.innerHTML = playSVG(s.accent); });
-      audio.addEventListener("playing", function () { if (window.msStats) window.msStats.play(s.id); });
-      audio.play();
+      var a = audio = new Audio(s.audio); playingId = s.id;
+      a.addEventListener("play", function () { if (mine()) { btn.innerHTML = pauseSVG(s.accent); btn.setAttribute("aria-label", pauseLabel(s)); } });
+      a.addEventListener("pause", showPlay);
+      a.addEventListener("ended", showPlay);
+      a.addEventListener("playing", function () { if (window.msStats) window.msStats.play(s.id); });
+      a.addEventListener("error", function () { fail(a); });
+      var p = a.play();
+      /* play() is refused when the clip can't load (the error listener handles that) or when it's paused before it starts */
+      if (p && p.catch) p.catch(function () { if (a.error) fail(a); else if (audio === a && a.paused) showPlay(); });
     };
   }
 
@@ -179,8 +214,7 @@
       var photo = '<div class="nb-pol p-photo">' +
         look.photo.map(function (t) { return '<span class="tape ' + t + '"></span>'; }).join("") +
         '<div class="nb-pic" style="background:' + esc(s.tint) + '">' +
-          (s.photo ? '<img src="' + esc(s.photo) + '" alt="' + esc(s.photoAlt || "Portrait of " + s.name) + '">'
-                   : '<span class="nb-ph marker" aria-hidden="true">Portrait of ' + name + "</span>") +
+          photoHTML(s.photo, s.photoAlt || "Portrait of " + s.name, '<span class="nb-ph marker" aria-hidden="true">Portrait of ' + name + "</span>") +
         "</div></div>";
 
       var place = L === 1 ? '<p class="nb-from marker">' + (s.market ? "at " : "from ") + where + "</p>"
@@ -236,7 +270,9 @@
         '<div id="transcript" hidden><ol class="tr-list">' + lines.map(function (t) { return '<li><span class="tr-text">' + esc(t) + "</span></li>"; }).join("") + "</ol>" +
         '<p class="tr-note">Translated from ' + esc(s.audioLang || "the original language") + '.<span class="tr-tap" hidden> Tap a line to play from there.</span></p></div></div>';
 
-      var summary = '<div class="nb-summary p-summary" id="story"><p>' + esc(en(s.summary)) + "</p>" + transcript + "</div>";
+      /* the summary: a paragraph for each block between blank lines (a single line break stays a space) */
+      var paras = en(s.summary).split(/\n\s*\n/).filter(function (t) { return t.trim(); });
+      var summary = '<div class="nb-summary p-summary" id="story">' + (paras.length ? paras : [""]).map(function (t) { return "<p>" + esc(t) + "</p>"; }).join("") + transcript + "</div>";
 
       var credit = [];
       if (s.recordedBy) credit.push("Recorded by " + esc(s.recordedBy) + ".");
@@ -275,7 +311,7 @@
         return '<a class="pg-pol pg-' + dir + '" href="story.html?id=' + encodeURIComponent(o.id) + '" aria-label="' + esc(aria) + '">' +
           '<span class="tape ' + (dir === "prev" ? "t-mint" : "t-pink") + '"></span>' +
           '<span class="pg-pic" style="background:' + esc(o.tint) + '">' +
-            (o.photo ? '<img src="' + esc(o.photo) + '" alt="" loading="lazy">' : '<span class="initial" aria-hidden="true">' + esc(o.name.charAt(0)) + "</span>") + "</span>" +
+            photoHTML(o.photo, "", '<span class="initial" aria-hidden="true">' + esc(o.name.charAt(0)) + "</span>", ' loading="lazy"') + "</span>" +
           '<span class="pg-name marker">' + (dir === "prev" ? "← " + esc(o.name) : esc(o.name) + " →") + "</span>" +
           '<span class="pg-prov">' + esc(label(o)) + "</span></a>";
       };

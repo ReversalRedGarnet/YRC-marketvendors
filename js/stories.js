@@ -14,6 +14,7 @@
   quote     { en, pis }  one short line, in the vendor's words
   changed   { en, pis }  the "what has changed" line
   summary   { en, pis }  a few sentences for the story page
+            separate paragraphs with a blank line, written as \n\n inside the string.
   tint      colour behind the photo while it loads, or when there's no photo
   accent    colour of the stickers and shadows for this story
   sample    true = placeholder. Delete every sample entry before launch.
