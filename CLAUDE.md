@@ -26,7 +26,7 @@ Market Stories: a static GitHub Pages site for A.D. Orihao's Yumi Rise Collectiv
 - **Fonts:** Knewave for headlines and quotes (`.brush`), Permanent Marker for names, stickers and the nav (`.marker`), DM Sans for body text. No serif fonts.
 - **Themes:** night and light, both defined as CSS variables at the top of `css/style.css`. Anything new must work in both. Use the variables, not new hard-coded colours, where a colour changes between themes.
 - **Text:** running text stays in a single column. No headings with small labels or eyebrow lines above or below them. No cards with a thin coloured bar down one side.
-- **Doodles:** only in corners and the gaps between sections, never over text.
+- **Doodles:** plants, food and weather, plus advocacy ones (megaphone, microphone, clipboard) on the About page only. Only in corners and the gaps between sections, never over text. One variable, `--doodle-scale` (0.8) in `style.css`, sets the size of them all.
 
 ## Accessibility
 
