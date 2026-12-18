@@ -50,6 +50,7 @@ Only the short clip is published. `.gitignore` blocks the usual raw formats and 
 
 - [ ] Show the vendor their story offline, on a phone, from a local copy of the site: the site works straight from the folder, no internet needed. Open `story.html?id=rose`, play the clip, read the text with them.
   Previews from a folder show the full transcript but no live captions. To see captions in a preview, run `python -m http.server` in the site folder and open http://localhost:8000.
+  Show them their share card too, `s/{id}/card.jpg`, since it puts their face and quote on social media (make it beforehand with `scripts\build-share-pages.ps1`, which needs internet for the fonts).
 - [ ] Make any changes they ask for.
 - [ ] Once they approve, set `approved` to today's date: `"YYYY-MM-DD"`.
 - [ ] If they don't approve, don't add the story. Delete its files and entry.

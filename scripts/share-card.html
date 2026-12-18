@@ -1,0 +1,249 @@
+<!doctype html>
+<!--
+  Story share card, 1200x630: the link-preview image for s/{id}/. scripts/build-share-pages.ps1 renders
+  it with headless Chrome or Edge into s/{id}/card.jpg. Not part of the site itself.
+
+  By hand:     scripts/share-card.html?id=rose         (reads ../js/stories.js; photos from ../)
+               &src=<stories file URL>  &root=<folder URL the photo path starts from>
+               &guide  draws the 1000x530 safe area (red) and the centred square crop (blue)
+  The script:  scripts/share-card.html?data=<JSON: id, name, province, quote, tint, accent, photo URL>
+
+  When it's done, document.title is "CARD " plus a JSON report the script reads. If anything is
+  wrong (fonts not loaded, photo failed, text outside the safe area, a quote that doesn't fit),
+  the report has ok:false and the card is painted solid magenta, so a broken card is never mistaken
+  for a good one.
+-->
+<html lang="en"><head><meta charset="utf-8">
+<meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Knewave&family=Permanent+Marker&display=block" rel="stylesheet">
+<style>
+  html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; }
+  body {
+    background-color: #E7E0D3;
+    background-image: repeating-linear-gradient(0deg, rgba(14,14,14,0.035) 0 1px, transparent 1px 3px),
+                      repeating-linear-gradient(90deg, rgba(14,14,14,0.035) 0 1px, transparent 1px 4px);
+    position: relative; color: #0E0E0E; font-family: 'Knewave', sans-serif;
+  }
+  body.failed { background: #FF00FF; }
+  body.failed > * { visibility: hidden; }
+  .guide, .square { position: absolute; z-index: 20; display: none; pointer-events: none; }
+  .guide { left: 100px; top: 50px; width: 1000px; height: 530px; outline: 2px dashed red; }
+  .square { left: 285px; top: 0; width: 630px; height: 630px; outline: 2px dashed blue; outline-offset: -2px; }
+  .show-guide .guide, .show-guide .square { display: block; }
+
+  .tape { position: absolute; height: 34px; width: 120px; z-index: 3; }
+
+  /* the polaroid, left; its photo's middle sits inside the centred square crop (x 285-915) */
+  .pol { position: absolute; left: 236px; top: 100px; width: 312px; padding: 14px 14px 50px; box-sizing: border-box;
+    background: #FFFFFF; box-shadow: 0 22px 40px rgba(70,45,20,0.32); transform: rotate(-3deg); z-index: 2; }
+  .pic { width: 100%; aspect-ratio: 4 / 5; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+  .pic img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 38%; display: block; }
+  .initial { font-size: 230px; line-height: 1; color: rgba(14,14,14,0.35); padding-bottom: 12px; }
+  .pol .t1 { left: -30px; top: -6px; transform: rotate(-32deg); }
+  .pol .t2 { right: -30px; top: -6px; transform: rotate(32deg); }
+
+  /* the torn sheet, right, in the story's tint */
+  .sheet { position: absolute; left: 474px; top: 68px; width: 622px; height: 494px; transform: rotate(1.4deg); z-index: 1; }
+  .paper { position: absolute; inset: 0; filter: drop-shadow(0 24px 36px rgba(70,45,20,0.28)); }
+  .torn { position: absolute; inset: 0;
+    clip-path: polygon(0 5%,4% 0,9% 4%,15% 1%,22% 5%,30% 0,37% 4%,45% 1%,52% 5%,60% 1%,68% 5%,75% 0,83% 4%,90% 1%,96% 5%,100% 2%,99% 95%,95% 100%,88% 96%,80% 100%,72% 95%,64% 99%,56% 95%,48% 100%,40% 96%,32% 100%,24% 95%,16% 99%,8% 95%,2% 100%); }
+  .sheet .t3 { right: 40px; top: -14px; transform: rotate(4deg); }
+  .inner { position: absolute; inset: 0; padding: 48px 44px 44px 100px; box-sizing: border-box;
+    display: flex; flex-direction: column; align-items: flex-start; }
+  .no-quote .inner { justify-content: center; }
+
+  .name { font-family: 'Permanent Marker', sans-serif; font-weight: 400; margin: 0; line-height: 1.02; max-width: 100%; white-space: nowrap; }
+  .name.wrap { white-space: normal; text-wrap: balance; }
+  .sticker { font-family: 'Permanent Marker', sans-serif; display: inline-block; margin: 12px 0 0 6px; padding: 6px 16px 9px;
+    background: #0E0E0E; font-size: 32px; line-height: 1.1; transform: rotate(2deg); white-space: nowrap; }
+  .qbox { flex: 1 1 auto; min-height: 0; width: 100%; margin-top: 16px; display: flex; align-items: center; }
+  .quote { margin: 0; width: 100%; line-height: 1.08; text-wrap: balance; overflow-wrap: break-word; }
+  .no-quote .qbox { display: none; }
+
+  /* the sign-off: "Stori blong" plus the Kaikai torn strip, small. The strip is the logo's pink,
+     or the site's mint when the sheet's tint is too close to the pink (see stripColour below). */
+  .sign { align-self: flex-end; margin: 10px 0 0; font-size: 28px; line-height: 1; white-space: nowrap; }
+  .no-quote .sign { position: absolute; right: 44px; bottom: 44px; }
+  .sign .lift { display: inline-block; filter: drop-shadow(0 2px 0 rgba(14,14,14,0.28)); transform: rotate(2deg); margin-left: 4px; }
+  .sign .strip { display: inline-block; background: #F6A5B5; padding: 4px 12px 8px;
+    clip-path: polygon(0 8%,6% 0,14% 6%,24% 0,34% 7%,44% 1%,54% 6%,64% 0,74% 7%,84% 1%,94% 6%,100% 2%,99% 92%,93% 100%,83% 94%,73% 100%,63% 93%,53% 100%,43% 94%,33% 100%,23% 93%,13% 100%,4% 94%,0 100%); }
+
+  .doodle { position: absolute; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; width: 66px; height: 66px; z-index: 0; }
+  .doodle.filled { fill-opacity: 0.28; }
+  .c1 { stroke: #D2463A; fill: #D2463A; } .c2 { stroke: #B83D73; fill: #B83D73; }
+  .c3 { stroke: #1E7F6C; fill: #1E7F6C; } .c4 { stroke: #1E2F4A; fill: #1E2F4A; }
+  .doodle:not(.filled) { fill: none; }
+</style></head>
+<body>
+<div class="guide"></div><div class="square"></div>
+<div id="card"></div>
+<script>
+(function () {
+  var q = new URLSearchParams(location.search);
+  var here = location.href;                       // .../scripts/share-card.html
+  var PINK = "#F6A5B5", MINT = "#94D2C4", INK = "#0E0E0E";
+  var STRIP_MIN_DE = 20;                          // CIE76 colour difference; below this the pink strip is lost on the sheet
+  if (q.has("guide")) document.body.classList.add("show-guide");
+
+  function report(r) {
+    if (!r.ok) document.body.classList.add("failed");
+    document.title = "CARD " + JSON.stringify(r);
+  }
+  function fail(msg, id) { report({ ok: false, id: id || q.get("id") || "", error: msg }); }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+
+  /* doodles from the site (plants, food, weather), four per card, corners only. The set comes from the
+     story id, so a card doesn't change when other stories are added or removed. */
+  var D = [
+    ['c3', '', '<path d="M6.5 15C4 15 2.5 13 3 11C3.5 9 5.5 8.3 7 8.8C7.5 6 10 4.5 12.5 5C15 5.5 16.5 7.5 16.5 9.5C19 9.2 21 11 20.8 13C20.6 14.5 19.3 15 18 15z"/><path d="M8 18l-1 2.5M12 18l-1 2.5M16 18l-1 2.5"/>'],
+    ['c2', 'filled', '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8"/>'],
+    ['c1', 'filled', '<path d="M12 14.5C9 17 4 16.5 4 12C4 7.5 8.5 4.5 12 2.5C15.5 4.5 20 7.5 20 12C20 16.5 15 17 12 14.5z"/><path d="M12 14.5C12 17.5 11.5 19.5 10.5 21.5M12 14.5V7"/>'],
+    ['c4', 'filled', '<ellipse cx="12" cy="15" rx="5.5" ry="6.5"/><path d="M9.3 8.9L7.5 4.5L11 7.3L12 2.5L13 7.3L16.5 4.5L14.7 8.9"/><path d="M8.3 11.5L15.3 18.8M10.6 9.3L17.2 16M15.7 11.5L8.7 18.8M13.4 9.3L6.8 16"/>'],
+    ['c1', '', '<path d="M5 21h14"/><path d="M12 21V11.5"/><path d="M12 15C12 11 9.5 8.5 5 8.5C5 12.5 7.5 15 12 15z"/><path d="M12 11.5C12 7.5 14.5 5 19 5C19 9 16.5 11.5 12 11.5z"/>'],
+    ['c3', 'filled', '<ellipse cx="12" cy="14" rx="8.5" ry="7"/><path d="M12 7V3.5"/><path d="M12 6.8C10.5 4.6 8.3 4.4 6.5 5.6C8 7.3 10.3 7.6 12 6.8z"/><path d="M12 6.8C13.5 4.6 15.7 4.4 17.5 5.6C16 7.3 13.7 7.6 12 6.8z"/>'],
+    ['c4', '', '<path d="M8.5 6.5V2.5M6 6.5h6"/><path d="M7 7C5 13.5 8.5 20.5 16.5 21.3C17.6 21.4 18 20.5 17.3 20C11.5 18 9.2 13.5 9.4 7"/><path d="M10 7C11 12.5 14.5 16.5 20.3 16.8C21.3 16.8 21.6 15.9 20.9 15.5C15.6 14.3 12.8 11 12 7"/>'],
+    ['c2', 'filled', '<circle cx="9" cy="8.5" r="3"/><circle cx="15" cy="8" r="2.5"/><path d="M15 5.5C15.5 3.8 17 3 18.5 3.2"/><path d="M3.5 11h17"/><path d="M4.5 11l1.6 8.7a1.2 1.2 0 0 0 1.2 1H16.7a1.2 1.2 0 0 0 1.2-1L19.5 11M5.4 15.5h13.2"/>']
+  ];
+  var CORNERS = ["left:34px;top:30px;transform:rotate(-10deg)", "right:30px;top:26px;transform:rotate(12deg)",
+                 "left:36px;bottom:32px;transform:rotate(-14deg)", "right:28px;bottom:30px;transform:rotate(-8deg)"];
+  function seed(id) { var h = 0; for (var i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) % 1000003; return h; }
+
+  /* ---------- where the story comes from ---------- */
+  if (q.has("data")) {
+    var d;
+    try { d = JSON.parse(q.get("data")); } catch (e) { return fail("the data parameter is not valid JSON"); }
+    return build(d, d.photo || "");
+  }
+  var src = q.get("src") || new URL("../js/stories.js", here).href;
+  var root = q.get("root") || new URL("../", here).href;
+  var s = document.createElement("script");
+  s.src = src;
+  s.onerror = function () { fail("can't load " + src); };
+  s.onload = function () {
+    var list = window.STORIES || [], id = q.get("id"), st = null;
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) st = list[i];
+    if (!st) return fail("no story with id " + id);
+    build({ id: st.id, name: st.name, province: st.province, quote: st.quote && st.quote.en || "", tint: st.tint, accent: st.accent },
+          st.photo ? new URL(st.photo, root).href : "");
+  };
+  document.head.appendChild(s);
+
+  function build(st, photoUrl) {
+    if (!st || !st.id || !st.name || !st.province) return fail("the story needs an id, a name and a province", st && st.id);
+    var quote = (st.quote || "").trim();
+    var tint = st.tint || "#F4EFE6", accent = st.accent || "#F5B062";
+    if (!/^#[0-9A-Fa-f]{6}$/.test(tint) || !/^#[0-9A-Fa-f]{6}$/.test(accent)) return fail("tint and accent must be #RRGGBB colours", st.id);
+    var strip = stripColour(tint);
+    var tape = 'style="background:' + accent + ';opacity:0.88"';
+    var sd = seed(st.id);
+    var doodles = CORNERS.map(function (pos, k) {
+      var dd = D[(sd + k * 2) % D.length];
+      return '<svg class="doodle ' + dd[0] + " " + dd[1] + '" viewBox="0 0 24 24" aria-hidden="true" style="' + pos + '">' + dd[2] + "</svg>";
+    }).join("");
+    var pic = photoUrl ? '<img alt="" src="' + esc(photoUrl) + '">'
+                       : '<span class="initial" aria-hidden="true">' + esc(st.name.charAt(0)) + "</span>";
+    document.getElementById("card").innerHTML = doodles +
+      '<div class="sheet"><div class="paper"><div class="torn" style="background:' + tint + '"></div></div>' +
+        '<span class="tape t3" ' + tape + '></span>' +
+        '<div class="inner">' +
+          '<p class="name">' + esc(st.name) + "</p>" +
+          '<p class="sticker" style="color:' + accent + '">' + esc(st.province) + "</p>" +
+          '<div class="qbox"><p class="quote">“' + esc(quote) + "”</p></div>" +
+          '<p class="sign"><span>Stori blong</span><span class="lift"><span class="strip" style="background:' + strip.colour + '">Kaikai</span></span></p>' +
+        "</div></div>" +
+      '<div class="pol"><span class="tape t1" ' + tape + '></span><span class="tape t2" ' + tape + '></span>' +
+        '<div class="pic" style="background:' + tint + '">' + pic + "</div></div>";
+    if (!quote) document.body.classList.add("no-quote");
+
+    var img = document.querySelector(".pic img");
+    var photo = img ? new Promise(function (ok) {
+      if (img.complete) ok(img.naturalWidth > 0 ? "loaded" : "failed");
+      else { img.onload = function () { ok("loaded"); }; img.onerror = function () { ok("failed"); }; }
+    }) : Promise.resolve("none");
+    var fonts = Promise.all([document.fonts.load('40px "Knewave"'), document.fonts.load('40px "Permanent Marker"')])
+      .catch(function () {}).then(function () { return document.fonts.ready; });
+    Promise.all([photo, fonts]).then(function (r) { measure(st, quote, tint, accent, strip, r[0]); });
+  }
+
+  /* ---------- fitting and checks ---------- */
+  function fontLoaded(family) {
+    var ok = false;
+    document.fonts.forEach(function (f) { if (f.family.replace(/["']/g, "") === family && f.status === "loaded") ok = true; });
+    return ok;
+  }
+  function fits(el, box) { return el.scrollWidth <= box.clientWidth + 1 && el.offsetHeight <= box.clientHeight + 1; }
+
+  function measure(st, quote, tint, accent, strip, photo) {
+    var r = { ok: true, id: st.id, errors: [], fonts: { knewave: fontLoaded("Knewave"), marker: fontLoaded("Permanent Marker") },
+              photo: photo, strip: strip };
+    if (!r.fonts.knewave) r.errors.push("the Knewave font didn't load");
+    if (!r.fonts.marker) r.errors.push("the Permanent Marker font didn't load");
+    if (photo === "failed") r.errors.push("the photo didn't load");
+
+    // name: one line from 72px (96 with no quote) down to 46px; then two balanced lines down to 34px
+    var inner = document.querySelector(".inner"), name = document.querySelector(".name");
+    var room = inner.clientWidth - 144, ns;
+    for (ns = quote ? 72 : 96; ns >= 46; ns -= 2) { name.style.fontSize = ns + "px"; if (name.scrollWidth <= room) break; }
+    if (ns < 46) {
+      name.classList.add("wrap");
+      for (ns = 46; ns >= 34; ns -= 2) { name.style.fontSize = ns + "px"; if (name.offsetHeight <= ns * 1.02 * 2 + 2 && name.scrollWidth <= room) break; }
+      if (ns < 34) { ns = 34; name.style.fontSize = "34px"; r.errors.push("the name doesn't fit on two lines"); }
+    }
+    r.name = { px: ns, wrapped: name.classList.contains("wrap") };
+
+    // quote: the largest size from 64px down that fits the space left; it goes down to 14px rather than spill
+    r.quote = null;
+    if (quote) {
+      var box = document.querySelector(".qbox"), p = document.querySelector(".quote"), qs;
+      for (qs = 64; qs >= 14; qs--) { p.style.fontSize = qs + "px"; if (fits(p, box)) break; }
+      r.quote = { px: Math.max(qs, 14), lines: Math.round(p.offsetHeight / (Math.max(qs, 14) * 1.08)), fits: qs >= 14 };
+      if (qs < 14) r.errors.push("the quote doesn't fit, even at 14px");
+    }
+
+    // text and photo inside the 1000x530 middle; doodles on the card and clear of the text and photo
+    var safe = { l: 100, t: 50, r: 1100, b: 580 }, boxes = [];
+    r.outside = [];
+    [".name", ".sticker", ".quote", ".sign", ".pic"].forEach(function (sel) {
+      var el = document.querySelector(sel);
+      if (!el || getComputedStyle(el.closest(".qbox") || el).display === "none") return;
+      var b = el.getBoundingClientRect(); boxes.push(b);
+      if (b.left < safe.l || b.top < safe.t || b.right > safe.r || b.bottom > safe.b) r.outside.push(sel.slice(1));
+    });
+    document.querySelectorAll(".doodle").forEach(function (el, k) {
+      var b = el.getBoundingClientRect(), hit = b.left < 0 || b.top < 0 || b.right > 1200 || b.bottom > 630;
+      boxes.forEach(function (o) { if (b.left < o.right && b.right > o.left && b.top < o.bottom && b.bottom > o.top) hit = true; });
+      if (hit) r.outside.push("doodle " + (k + 1));
+    });
+    if (r.outside.length) r.errors.push("outside the safe area: " + r.outside.join(", "));
+
+    // contrast: black on the tint, the province (accent) on the black sticker, black on the strip
+    r.contrast = { inkOnTint: ratio(INK, tint), accentOnSticker: ratio(accent, INK), inkOnStrip: ratio(INK, strip.colour) };
+    if (r.contrast.inkOnTint < 4.5) r.errors.push("the tint " + tint + " is too dark for black text (" + r.contrast.inkOnTint + ":1)");
+    if (r.contrast.accentOnSticker < 4.5) r.errors.push("the accent " + accent + " is too dark on the black sticker (" + r.contrast.accentOnSticker + ":1)");
+
+    r.ok = r.errors.length === 0;
+    report(r);
+  }
+
+  /* ---------- colour ---------- */
+  function lin(hex) {
+    return [1, 3, 5].map(function (i) { var v = parseInt(hex.substr(i, 2), 16) / 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
+  }
+  function lum(hex) { var c = lin(hex); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; }
+  function ratio(a, b) { var x = lum(a), y = lum(b); return Math.round((Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05) * 10) / 10; }
+  function lab(hex) {
+    var c = lin(hex);
+    var xyz = [(c[0] * 0.4124 + c[1] * 0.3576 + c[2] * 0.1805) / 0.95047, c[0] * 0.2126 + c[1] * 0.7152 + c[2] * 0.0722, (c[0] * 0.0193 + c[1] * 0.1192 + c[2] * 0.9505) / 1.08883]
+      .map(function (t) { return t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116; });
+    return [116 * xyz[1] - 16, 500 * (xyz[0] - xyz[1]), 200 * (xyz[1] - xyz[2])];
+  }
+  function deltaE(a, b) { var p = lab(a), q2 = lab(b); return Math.round(Math.hypot(p[0] - q2[0], p[1] - q2[1], p[2] - q2[2]) * 10) / 10; }
+  // the strip is pink unless the tint is within STRIP_MIN_DE of it; then mint, if mint stands out more
+  function stripColour(tint) {
+    var dp = deltaE(tint, PINK), dm = deltaE(tint, MINT);
+    var useMint = dp < STRIP_MIN_DE && dm > dp;
+    return { colour: useMint ? MINT : PINK, name: useMint ? "mint" : "pink", deltaPink: dp, deltaMint: dm };
+  }
+})();
+</script>
+</body></html>
