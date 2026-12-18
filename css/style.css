@@ -59,8 +59,11 @@ button { font: inherit; }
 .t-cream { background: rgba(244,239,230,0.85); }
 
 /* a section that sits on its own cut-out sheet */
-.sheet { position: relative; }
-.sheet > .paper { position: absolute; inset: 0; box-shadow: 0 30px 70px var(--shadow); transition: background 400ms ease; }
+.sheet { position: relative; --sheet-shadow: 0 30px 70px var(--shadow); }
+/* .paper is an unclipped wrapper that carries the shadow; its child is the torn shape (.torn or .page-clip) with the colour.
+   clip-path would cut off a shadow on the clipped element itself. Each section sets the colour on .paper > div. */
+.sheet > .paper { position: absolute; inset: 0; filter: drop-shadow(var(--sheet-shadow)); }
+.sheet > .paper > div { position: absolute; inset: 0; transition: background 400ms ease; }
 .sheet > .inner { position: relative; }
 
 .doodle { position: absolute; pointer-events: none; z-index: 4; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
@@ -71,7 +74,8 @@ button { font: inherit; }
 
 /* ---------- nav ---------- */
 .nav { margin-top: 28px; transform: rotate(-0.6deg); }
-.nav > .paper { background: var(--hdr); box-shadow: 0 18px 40px rgba(0,0,0,0.4); }
+.nav { --sheet-shadow: 0 18px 40px rgba(0,0,0,0.4); }
+.nav > .paper > div { background: var(--hdr); }
 .nav .inner { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; padding: 20px 30px 22px; }
 .logo { text-decoration: none; font-size: 28px; line-height: 1; color: #0E0E0E; }
 .logo span { background: var(--logo-strip); padding: 4px 12px 8px; display: inline-block; transform: rotate(2deg); }
@@ -87,7 +91,7 @@ button { font: inherit; }
 
 /* ---------- hero ---------- */
 .hero { transform: rotate(-1deg); margin-top: 8px; }
-.hero > .paper { background: var(--hero); }
+.hero > .paper > div { background: var(--hero); }
 .hero .inner { display: flex; flex-wrap: wrap; gap: 32px; align-items: center; padding: 72px 56px 80px; }
 .hero .copy { flex: 1 1 520px; display: flex; flex-direction: column; gap: 30px; min-width: 0; }
 .hero h1 { margin: 0; font-size: clamp(56px, 8.4vw, 120px); line-height: 0.95; letter-spacing: 1px; }
@@ -110,7 +114,7 @@ button { font: inherit; }
 
 /* ---------- stories: carousel ---------- */
 .stories { transform: rotate(0.8deg); margin: 0 -24px; }
-.stories > .paper { background: var(--stories); }
+.stories > .paper > div { background: var(--stories); }
 .stories .inner { padding: 64px 64px 80px; color: var(--stories-ink); display: flex; flex-direction: column; gap: 24px; }
 .sec-title { margin: 0; font-size: 60px; line-height: 1; }
 .sec-title .strip { background: var(--strip); color: #0E0E0E; padding: 2px 16px 8px; display: inline-block; transform: rotate(-2deg); }
@@ -161,7 +165,7 @@ html, body { overflow-x: hidden; }
 
 /* ---------- what has changed ---------- */
 .changed { transform: rotate(-0.7deg); margin: 0 32px 0 -8px; }
-.changed > .paper { background: var(--changed); }
+.changed > .paper > div { background: var(--changed); }
 .changed .inner { color: var(--changed-ink); padding: 64px; display: flex; flex-wrap: wrap; gap: 48px; align-items: center; }
 .changed .copy { flex: 1 1 380px; display: flex; flex-direction: column; gap: 20px; }
 .changed h2 { margin: 0; font-size: 64px; line-height: 0.98; }
@@ -178,14 +182,15 @@ html, body { overflow-x: hidden; }
 
 /* ---------- footer ---------- */
 .foot { transform: rotate(0.6deg); margin: 0 -8px 0 120px; }
-.foot > .paper { background: var(--footer); box-shadow: none; }
+.foot > .paper { filter: none; }
+.foot > .paper > div { background: var(--footer); }
 .foot .inner { color: var(--footer-ink); display: flex; flex-wrap: wrap; gap: 24px; justify-content: space-between; align-items: center; padding: 44px 48px; }
 .foot .big { margin: 0; font-size: 26px; max-width: 480px; text-wrap: balance; }
 .foot .small { margin: 0; font-size: 15px; color: var(--footer-body); max-width: 420px; }
 
 /* ---------- inner pages (story, about) ---------- */
 .plain { transform: rotate(-0.6deg); }
-.plain > .paper { background: var(--stories); }
+.plain > .paper > div { background: var(--stories); }
 .plain .inner { padding: 64px; color: var(--stories-ink); display: flex; flex-direction: column; gap: 28px; }
 .plain h1 { margin: 0; font-size: clamp(44px, 6vw, 80px); line-height: 1; }
 .plain h2 { margin: 12px 0 0; font-size: 36px; line-height: 1.1; }
