@@ -149,8 +149,8 @@ html, body { overflow-x: hidden; }
 .focus .tape { top: -13px; left: 42%; width: 96px; height: 28px; transform: rotate(-5deg); }
 .focus .pic { position: relative; flex: 0 0 220px; height: 220px; aspect-ratio: auto; }
 .sticker { position: absolute; left: 12px; bottom: 12px; background: #0E0E0E; padding: 6px 12px; font-family: 'Permanent Marker', cursive; font-size: 15px; transform: rotate(-3deg); }
-.focus .txt { flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 12px; padding: 4px 8px; }
-.quote { margin: 0; font-family: 'Knewave', cursive; font-size: 30px; line-height: 1.1; }
+.focus .txt { flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 12px; padding: 16px 8px 4px; }
+.quote { margin: 0; font-family: 'Knewave', cursive; font-size: 30px; line-height: 1.1; text-wrap: balance; }
 .second { margin: 0; font-size: 16px; color: #4A453E; font-style: italic; }
 .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .row .name { font-family: 'Permanent Marker', cursive; font-size: 22px; }
@@ -182,7 +182,7 @@ html, body { overflow-x: hidden; }
 .foot { transform: rotate(0.6deg); margin: 0 -8px 0 120px; }
 .foot > .paper { background: var(--footer); box-shadow: none; }
 .foot .inner { color: var(--footer-ink); display: flex; flex-wrap: wrap; gap: 24px; justify-content: space-between; align-items: center; padding: 44px 48px; }
-.foot .big { margin: 0; font-size: 26px; max-width: 480px; }
+.foot .big { margin: 0; font-size: 26px; max-width: 480px; text-wrap: balance; }
 .foot .small { margin: 0; font-size: 15px; color: var(--footer-body); max-width: 420px; }
 
 /* ---------- inner pages (story, about) ---------- */
@@ -206,10 +206,19 @@ audio { width: 100%; max-width: 460px; }
 
 /* ---------- small screens ---------- */
 @media (max-width: 1200px) { .scene { transform: scale(.86); transform-origin: 50% 0; } }
+/* once the nav wraps, the logo sits at the top: keep it clear of the tape */
+@media (max-width: 1040px) { .nav .inner { padding-top: 32px; } }
 @media (max-width: 980px) { .scene { transform: scale(.66); } .stage { height: 400px; } .spin { top: 150px; } }
+/* narrow screens: the headings and text reach the corner doodles, so tuck those doodles into the sheet's corners
+   (!important because their positions are inline styles in the HTML) */
+@media (max-width: 767px) {
+  .hero > .doodle.c1, .stories > .doodle.c2, .plain > .doodle:first-of-type { top: -24px !important; right: -10px !important; }
+  .plain > .doodle:last-of-type { bottom: -20px !important; right: 48px !important; }
+  .plain > .doodle:nth-of-type(2) { left: -24px !important; bottom: -30px !important; }
+}
 @media (max-width: 720px) {
   .wrap { padding: 0 16px 48px; gap: 48px; }
-  .nav .inner { padding: 16px 18px; }
+  .nav .inner { padding: 30px 18px 16px; }
   .hero .inner, .stories .inner, .changed .inner, .plain .inner { padding: 44px 22px 52px; }
   .hero .pics { height: 380px; }
   .pol-a { width: 180px; } .pol-b { width: 170px; right: 0; top: 110px; }
