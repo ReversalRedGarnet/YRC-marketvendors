@@ -13,6 +13,7 @@
   --changed: #4A2742; --changed-ink: #F4EFE6; --changed-body: #E7D3E2; --cstrip-bg: #94D2C4; --cstrip-fg: #0E0E0E;
   --footer: #F5B062; --footer-ink: #0E0E0E; --footer-body: #40280A;
   --d1: #F5B062; --d2: #F6A5B5; --d3: #94D2C4; --d4: #D9A3E0;
+  --d1-deep: #925209; --d2-deep: #AB3950; --d3-deep: #2E6C5E; --d4-deep: #9837A5;
   --pager: #F5B062;
 }
 [data-theme="light"] {
@@ -27,6 +28,7 @@
   --changed: #F5B062; --changed-ink: #0E0E0E; --changed-body: #40280A; --cstrip-bg: #4A2742; --cstrip-fg: #F6A5B5;
   --footer: #4A2742; --footer-ink: #F4EFE6; --footer-body: #E7D3E2;
   --d1: #D2463A; --d2: #B83D73; --d3: #1E7F6C; --d4: #1E2F4A;
+  --d1-deep: #8E2921; --d2-deep: #862C53; --d3-deep: #15574A; --d4-deep: #1E2F4A;
   --pager: #1E2F4A;
 }
 
@@ -72,6 +74,12 @@ button { font: inherit; }
 .doodle.filled { fill-opacity: 0.28; }
 .c1 { stroke: var(--d1); fill: var(--d1); } .c2 { stroke: var(--d2); fill: var(--d2); }
 .c3 { stroke: var(--d3); fill: var(--d3); } .c4 { stroke: var(--d4); fill: var(--d4); }
+/* doodles on light paper take the darker "-deep" version of their hue, which reaches 3:1 on that paper and on the ground they hang over;
+   doodles wholly on the ground keep the theme colours. Here: the coral hero and peach changed sheets of the light theme, and the
+   notebook's basket, which sits on or overlaps the paper at every width (the notebook papers are light in both themes).
+   More in the phone media queries. */
+[data-theme="light"] .hero > .doodle, [data-theme="light"] .changed > .doodle { --d1: var(--d1-deep); --d2: var(--d2-deep); --d3: var(--d3-deep); --d4: var(--d4-deep); }
+.nb > .doodle.c3 { --d3: var(--d3-deep); }
 .doodle:not(.filled) { fill: none; }
 
 /* ---------- nav ---------- */
@@ -439,9 +447,11 @@ html, body { overflow-x: hidden; }
    (!important because their positions are inline styles in the HTML) */
 @media (max-width: 767px) {
   .hero > .doodle.c1, .stories > .doodle.c2, .changed > .doodle.c2, .plain > .doodle:first-of-type { top: -24px !important; right: -10px !important; }
+  /* tucked up, the stories basket reaches the light theme's coral hero: darker colour (see the doodle colours) */
+  [data-theme="light"] .stories > .doodle.c2 { --d2: var(--d2-deep); }
   .plain > .doodle:last-of-type { bottom: -20px !important; right: 48px !important; }
   .plain > .doodle:nth-of-type(2) { left: -24px !important; bottom: -30px !important; }
-  .nb > .doodle.c1 { top: -24px !important; right: -10px !important; left: auto !important; }
+  .nb > .doodle.c1 { top: -24px !important; right: -10px !important; left: auto !important; --d1: var(--d1-deep); }
   .nb > .doodle.c3 { bottom: -20px !important; right: 48px !important; }
 }
 @media (max-width: 720px) {
@@ -454,8 +464,9 @@ html, body { overflow-x: hidden; }
   .foot { margin: 0; }
   .sec-title, .changed h2 { font-size: 42px; }
   .focus .pic { flex-basis: 100%; height: 220px; }
-  /* the gap under the nav is too short for its doodles here (the next sheet's tape fills it), so they straddle the nav's bottom edge */
-  .nav > .doodle { bottom: -18px !important; }
+  /* the gap under the nav is too short for its doodles here (the next sheet's tape fills it), so they straddle the nav's bottom edge,
+     partly on the nav paper: they take the darker colours too */
+  .nav > .doodle { bottom: -18px !important; --d1: var(--d1-deep); --d2: var(--d2-deep); --d3: var(--d3-deep); --d4: var(--d4-deep); }
   /* the sheets reach the screen edges here: bring the doodles that hung off them back on screen
      (the pineapple goes into the gap above the footer: on the footer paper it is the same colour as the paper) */
   .foot > .doodle:first-of-type { left: 16% !important; top: -46px !important; }
