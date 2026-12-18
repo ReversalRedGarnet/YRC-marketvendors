@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Market Stories: a static GitHub Pages site for A.D. Orihao's Yumi Rise Collective (PISFCC) Climate Impact Project. It is an online gallery of Solomon Islands market vendors' stories, in Pijin and English.
+Market Stories: a static GitHub Pages site for A.D. Orihao's Yumi Rise Collective (PISFCC) Climate Impact Project. It is an online gallery of Solomon Islands market vendors' stories, in English.
 
 ## How to work
 
@@ -36,15 +36,11 @@ Market Stories: a static GitHub Pages site for A.D. Orihao's Yumi Rise Collectiv
 - Enough colour contrast, in both themes.
 - Respect `prefers-reduced-motion`: there's a block in `style.css`, and `site.js` checks it before the pop animation.
 
-## Two languages
+## Language
 
-Every user-facing string comes in both languages. In HTML use the existing pattern:
-
-```html
-<span class="en">English text</span><span class="pis">Pijin text</span>
-```
-
-For whole blocks, use `<div class="en">` and `<div class="pis">`. The rule at the end of `style.css` hides the inactive language.
+- The site is English-only for now. Its audience is outside viewers who read English.
+- Pijin may come back later. The `pis` fields in `js/stories.js` are kept for that; they aren't shown on the site.
+- Don't add new Pijin text unless I ask.
 
 ## File map
 
@@ -52,10 +48,10 @@ For whole blocks, use `<div class="en">` and `<div class="pis">`. The rule at th
 index.html        homepage: hero, 3D story carousel (#stories), "What has changed?" notes
 story.html        one story; empty #story container filled by site.js from ?id=
 about.html        about the project, "How we did it" (#how), thank you
-css/style.css     all styles: theme variables, paper/tape/doodle pieces, each section, responsive, reduced motion, language hiding
-js/boot.js        runs in <head>: sets data-theme and data-lang on <html> before first paint
+css/style.css     all styles: theme variables, paper/tape/doodle pieces, each section, responsive, reduced motion
+js/boot.js        runs in <head>: sets data-theme on <html> before first paint
 js/stories.js     window.STORIES: the story list (data only)
-js/site.js        theme and language switches, hero polaroids, carousel, story page
+js/site.js        night/light switch, hero polaroids, carousel, story page
 media/photos/     portraits named by story id (rose.jpg); README has prep rules
 media/audio/      short clips named by story id (rose.mp3); README has prep rules
 favicon.svg
@@ -65,14 +61,14 @@ README.md         how to add/remove stories, prepare media and publish
 ## How it fits together
 
 - **Load order on every page:** `boot.js` loads synchronously in `<head>`, then Google Fonts, then `style.css`. `stories.js` and then `site.js` load at the end of `<body>`.
-- **Theme and language state:** `boot.js` reads `localStorage` keys `ms-theme` (`night`/`light`, falling back to `prefers-color-scheme`) and `ms-lang` (`en`/`pis`). It sets them as `data-theme` and `data-lang` on `<html>`. CSS keys off those attributes. `site.js` wires the `.mode` button and the `.tab[data-set-lang]` buttons, saves the choice and sets `aria-pressed`. On a language change it calls its `listeners` so JS-rendered parts redraw.
+- **Theme state:** `boot.js` reads the `localStorage` key `ms-theme` (`night`/`light`, falling back to `prefers-color-scheme`) and sets it as `data-theme` on `<html>`. CSS keys off that attribute. `site.js` wires the `.mode` button, saves the choice and updates the button's `aria-label`.
 - **Shared header and footer:** the nav header and footer are copied into each of the three HTML pages. A change to them must be made in all three. Each page marks its own nav link with `aria-current="page"`.
-- **Story data (`js/stories.js`):** each entry has `id`, `name`, `province`, `photo`, `audio`, `tint`, `accent`, plus `quote`, `changed` and `summary` as `{ en, pis }`. `sample: true` marks placeholders, which are deleted before launch. The comment at the top of the file documents every field.
+- **Story data (`js/stories.js`):** each entry has `id`, `name`, `province`, `photo`, `audio`, `tint`, `accent`, plus `quote`, `changed` and `summary` as `{ en, pis }`. Only `en` is shown; `pis` is kept for a possible Pijin version. `sample: true` marks placeholders, which are deleted before launch. The comment at the top of the file documents every field.
 - **`js/site.js` sections, each running only if its element exists:**
   - Hero polaroids: `[data-hero-pic="N"]` shows story N's photo, or its initial on its tint.
-  - Carousel (`#carousel`): builds a 3D drum of slats plus one `button.wcard` per story, sized to the number of stories. Prev/next buttons, arrow keys, touch swipe and clicking a card spin it. The `#focus` card shows the active story's quote in the current language, the other language beneath it, the name, a "Read the story" link and a play button (hidden when there's no audio). `#counter` shows the position.
+  - Carousel (`#carousel`): builds a 3D drum of slats plus one `button.wcard` per story, sized to the number of stories. Prev/next buttons, arrow keys, touch swipe and clicking a card spin it. The `#focus` card shows the active story's quote, the name, a "Read the story" link and a play button (hidden when there's no audio). `#counter` shows the position.
   - Story page (`#story`): finds the story by `?id=`, falling back to the first. It renders the polaroid, quote, audio player, "changed" line, summary and a prev/all/next pager, and sets `document.title`.
-  - Strings that JS generates choose the language with `lang()` (for example the counter's "of"/"long", "SAMPLE STORY"/"SAMPOL STORI", "All stories"/"Evri stori"). Story text is passed through `esc()` before it goes into HTML.
+  - Story text is passed through `esc()` before it goes into HTML.
 - **CSS building blocks:**
   - `.sheet` holds a `.paper` background layer, cut with `.torn` or `.page-clip`, plus an `.inner` content layer. Each section sets its own small `rotate()`.
   - `.tape` with `t-mint`/`t-peach`/`t-pink`/`t-lilac`/`t-cream` gives the tape strips.

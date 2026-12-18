@@ -16,6 +16,9 @@
   accent    colour of the stickers and shadows for this story
   sample    true = placeholder. Delete every sample entry before launch.
 
+  The site is English-only for now: only the en text is shown. The pis (Pijin)
+  fields are kept for a possible Pijin version later and aren't shown on the site.
+
   This is a .js file, not .json, on purpose: it lets the site work when opened
   straight from a folder (no server), for offline previews with vendors.
 */

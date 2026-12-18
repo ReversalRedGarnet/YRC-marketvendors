@@ -1,6 +1,6 @@
 # Market Stories
 
-How the people who feed our towns are living with a changing climate. An online gallery of Solomon Islands market vendors' stories: portraits, short audio clips, quotes and a "what has changed" line, in Pijin and English.
+How the people who feed our towns are living with a changing climate. An online gallery of Solomon Islands market vendors' stories: portraits, short audio clips, quotes and a "what has changed" line.
 
 A Yumi Rise Collective (PISFCC) Climate Impact Project by A.D. Orihao.
 
@@ -13,9 +13,9 @@ index.html        homepage: intro, 3D story carousel, "What has changed?"
 story.html        one story (story.html?id=rose)
 about.html        about the project, how we did it (#how), thank you
 css/style.css     all styles, including night and light colours
-js/boot.js        sets night/light and language before the page shows
+js/boot.js        sets night/light before the page shows
 js/stories.js     THE STORY LIST: edit this to add stories
-js/site.js        switches, carousel, story page
+js/site.js        night/light switch, carousel, story page
 media/photos/     portraits (rose.jpg ...)
 media/audio/      short clips (rose.mp3 ...)
 favicon.svg
@@ -24,8 +24,10 @@ favicon.svg
 ## Adding a story
 
 1. Prepare the files (see below) and put them in `media/photos/` and `media/audio/`, named after the story id.
-2. Open `js/stories.js`, copy an entry and fill it in: `id`, `name`, `province`, `photo`, `audio`, `quote`, `changed`, `summary` (each in `en` and `pis`), plus a `tint` and `accent` colour.
-3. Delete every entry marked `sample: true` before launch. The 12 sample vendors, quotes and Pijin lines are placeholders.
+2. Open `js/stories.js`, copy an entry and fill it in: `id`, `name`, `province`, `photo`, `audio`, `quote`, `changed`, `summary` (each with `en` and `pis`), plus a `tint` and `accent` colour.
+3. Delete every entry marked `sample: true` before launch. The 12 sample vendors and quotes are placeholders.
+
+The site is English-only for now: only the `en` text is shown. The `pis` fields are kept for a future Pijin version, so leave them in the entries.
 
 The carousel sizes itself to however many stories there are (up to 15 fits well).
 
@@ -50,6 +52,5 @@ Delete its entry from `js/stories.js` and its files from `media/`. The files the
 
 ## Still to check
 
-- **Pijin text:** all the Pijin (the interface, the About page and the sample lines) is a first draft. Correct it freely.
 - **Fonts:** Knewave, Permanent Marker and DM Sans load from Google Fonts. If you buy the Font Bundles originals ("Artsy Brush" and others), check the licence allows web use, add the `.woff2` files and update `css/style.css`.
 - **Placeholder:** `[PHOTOGRAPHER NAME]` appears in the footer and on the About page.
