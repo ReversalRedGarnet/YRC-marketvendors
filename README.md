@@ -18,13 +18,16 @@ js/stories.js     THE STORY LIST: edit this to add stories
 js/site.js        night/light switch, carousel, story page
 media/photos/     portraits (rose.jpg ...)
 media/audio/      short clips (rose.mp3 ...)
+media/captions/   English captions for the clips (rose.vtt ...)
 favicon.svg
 ```
 
 ## Adding a story
 
-1. Prepare the files (see below) and put them in `media/photos/` and `media/audio/`, named after the story id.
-2. Open `js/stories.js`, copy an entry and fill it in: `id`, `name`, `province`, `photo`, `audio`, `quote`, `changed`, `summary` (each with `en` and `pis`), plus a `tint` and `accent` colour.
+Follow the step-by-step checklist in [ADDING-A-STORY.md](ADDING-A-STORY.md). In short:
+
+1. Prepare the files (see below) and put them in `media/photos/`, `media/audio/` and `media/captions/`, named after the story id.
+2. Open `js/stories.js`, copy the blank entry at the bottom and fill in every field. The comment at the top of the file explains each one.
 3. Delete every entry marked `sample: true` before launch. The 12 sample vendors and quotes are placeholders.
 
 The site is English-only for now: only the `en` text is shown. The `pis` fields are kept for a future Pijin version, so leave them in the entries.
