@@ -98,6 +98,9 @@
   if (stage && STORIES.length) {
     var N = STORIES.length, a = 360 / N, cardW = 220, cardH = 290, drumH = cardH + 80;
     var R = Math.max(480, N * (cardW + 44) / (2 * Math.PI));
+    /* more than 12 stories make a wider drum: --drum-fit shrinks it (and the stage) to the footprint of 12; 1 at 12 or fewer */
+    var fit = Math.min(1, Math.max(480, 12 * (cardW + 44) / (2 * Math.PI)) / R);
+    stage.style.setProperty("--drum-fit", fit.toFixed(4));
     var M = 36, slatW = 2 * R * Math.sin(Math.PI / M) + 1.5, ap = R * Math.cos(Math.PI / M);
     var flags = ["#F28B82", "#F5B062", "#94D2C4", "#F6A5B5", "#D9A3E0"];
     var doodleCols = ["var(--d1)", "var(--d2)", "var(--d3)", "var(--d4)"];
