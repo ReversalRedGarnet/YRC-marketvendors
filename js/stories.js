@@ -6,7 +6,9 @@
 
   id        short, lowercase, no spaces; used in the page link (story.html?id=rose)
   name      first name or the name the vendor agreed to
-  province  province only, never the village or market stall
+  province  the vendor's home province; shown on their story page
+  market    the market where the vendor sells, e.g. "Honiara Central Market";
+            shown as the label everywhere. If left "", the province is shown instead.
   photo     e.g. "media/photos/rose.jpg"  (leave "" until you have one)
   audio     e.g. "media/audio/rose.mp3"   (a SHORT clip only; leave "" until ready)
   quote     { en, pis }  one short line, in the vendor's words
@@ -155,7 +157,7 @@ window.STORIES = [
     recordedBy: "[A.D. Orihao or a volunteer\u2019s name]", photoBy: "[PHOTOGRAPHER NAME]", voiceBy: "", approved: "" },
   /* Blank entry, ready to copy. Paste it above this comment, remove the comment marks,
      fill in every field, and set "approved" once the vendor has approved their story.
-  { id: "", name: "", province: "", photo: "", audio: "", tint: "", accent: "",
+  { id: "", name: "", province: "", market: "", photo: "", audio: "", tint: "", accent: "",
     quote: { en: "", pis: "" },
     changed: { en: "", pis: "" },
     summary: { en: "", pis: "" },

@@ -9,7 +9,8 @@ The repository is public and git keeps every file it has ever held, even after y
 - [ ] Use the vendor's first name only.
 - [ ] If two vendors share a first name, add a last initial: `Rose K.`
 - [ ] If the vendor asks, use a pseudonym instead.
-- [ ] Name the province only. Never the village, market or stall: not in the story, the photo description, the transcript or the captions.
+- [ ] Fill in the market where the vendor sells and their home province. Never the village or stall: not in the story, the photo description, the transcript or the captions.
+- [ ] Check the consent form says the market name will be shown.
 - [ ] Pick an `id`: short, lowercase, no spaces (`rose`, `rosek`). Name every file after it.
 
 ## 2. Photo and audio

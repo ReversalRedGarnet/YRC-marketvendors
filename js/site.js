@@ -25,6 +25,8 @@
   /* ---------- shared bits ---------- */
   function playLabel(s) { return "Play " + s.name + "’s story"; }
   function pauseLabel(s) { return "Pause " + s.name + "’s story"; }
+  /* the label a vendor goes by: the market where they sell, or their home province if no market is set */
+  function label(s) { return s.market || s.province; }
   function picHTML(s, size) {
     if (s.photo) return '<img src="' + esc(s.photo) + '" alt="Portrait of ' + esc(s.name) + '" loading="lazy">';
     return '<span class="initial" aria-hidden="true"' + (size ? ' style="font-size:' + size + 'px"' : "") + ">" + esc(s.name.charAt(0)) + "</span>";
@@ -82,11 +84,11 @@
         '<span class="flag" style="background:' + flags[j % flags.length] + '"></span>' + extra + "</div>";
     }
     STORIES.forEach(function (s, i) {
-      html += '<button class="wcard" type="button" data-i="' + i + '" aria-label="Spin to ' + esc(s.name) + ", " + esc(s.province) + '" style="left:' + -cardW / 2 + "px;top:" + -cardH / 2 +
+      html += '<button class="wcard" type="button" data-i="' + i + '" aria-label="Spin to ' + esc(s.name) + ", " + esc(label(s)) + '" style="left:' + -cardW / 2 + "px;top:" + -cardH / 2 +
         "px;width:" + cardW + "px;height:" + cardH + 'px">' +
         '<span class="tape ' + tapes[i % 4] + '" style="transform:rotate(' + (i % 2 ? 4 : -5) + 'deg)"></span>' +
         '<span class="pic" style="background:' + s.tint + '">' + picHTML(s, 56) + "</span>" +
-        '<span class="who"><b>' + esc(s.name) + "</b><small>" + esc(s.province) + "</small></span></button>";
+        '<span class="who"><b>' + esc(s.name) + "</b><small>" + esc(label(s)) + "</small></span></button>";
     });
     rotor.innerHTML = html;
     var cards = rotor.querySelectorAll(".wcard");
@@ -108,7 +110,7 @@
       var s = STORIES[act];
       focus.style.boxShadow = "10px 10px 0 " + s.accent;
       focus.querySelector(".pic").style.background = s.tint;
-      focus.querySelector(".pic").innerHTML = picHTML(s, 80) + '<span class="sticker" style="color:' + s.accent + '">' + esc(s.province) + "</span>";
+      focus.querySelector(".pic").innerHTML = picHTML(s, 80) + '<span class="sticker" style="color:' + s.accent + '">' + esc(label(s)) + "</span>";
       focus.querySelector(".quote").textContent = "“" + s.quote.en + "”";
       focus.querySelector(".name").textContent = s.name;
       focus.querySelector(".read").setAttribute("href", "story.html?id=" + encodeURIComponent(s.id));
@@ -157,7 +159,7 @@
     if (!s) { sheet.innerHTML = "<p>Story not found.</p>"; }
     else {
       var prev = STORIES[(idx - 1 + STORIES.length) % STORIES.length], next = STORIES[(idx + 1) % STORIES.length];
-      document.title = s.name + ", " + s.province + " | Stori blong Kaikai";
+      document.title = s.name + ", " + label(s) + " | Stori blong Kaikai";
 
       /* which notebook: story.layout (1-4), or take the four in turn by position in the list */
       var L = [1, 2, 3, 4].indexOf(Number(s.layout)) >= 0 ? Number(s.layout) : (idx % 4) + 1;
@@ -172,7 +174,7 @@
       book.querySelector(".nb-tape").className = "tape nb-tape " + look.tape;
 
       var en = function (o) { return o && o.en ? o.en : ""; };
-      var name = esc(s.name), prov = esc(s.province);
+      var name = esc(s.name), where = esc(label(s));
 
       var photo = '<div class="nb-pol p-photo">' +
         look.photo.map(function (t) { return '<span class="tape ' + t + '"></span>'; }).join("") +
@@ -181,9 +183,11 @@
                    : '<span class="nb-ph marker" aria-hidden="true">Portrait of ' + name + "</span>") +
         "</div></div>";
 
-      var place = L === 1 ? '<p class="nb-from marker">from ' + prov + "</p>"
-                : L === 4 ? '<p class="nb-strip marker torn">' + prov + "</p>"
-                : '<p class="nb-sticker marker">' + prov + "</p>";
+      var place = L === 1 ? '<p class="nb-from marker">' + (s.market ? "at " : "from ") + where + "</p>"
+                : L === 4 ? '<p class="nb-strip marker torn">' + where + "</p>"
+                : '<p class="nb-sticker marker">' + where + "</p>";
+      /* the home province, under the market, only when the market is set and says something else */
+      if (s.market && s.market !== s.province) place += '<p class="nb-from nb-home marker">From ' + esc(s.province) + "</p>";
       var head = '<div class="nb-head p-head"><h1 class="brush">' + (L === 2 ? '<span class="torn">' + name + "</span>" : name) + "</h1>" + place + "</div>";
 
       var quote = '<p class="nb-quote brush p-quote">“' + esc(s.quote.en) + "”</p>";
@@ -249,13 +253,13 @@
 
       /* under the sheet: small taped polaroids for the previous and next stories, and "All stories" */
       var pagerPol = function (o, dir) {
-        var label = (dir === "prev" ? "Previous story: " : "Next story: ") + o.name + ", " + o.province;
-        return '<a class="pg-pol pg-' + dir + '" href="story.html?id=' + encodeURIComponent(o.id) + '" aria-label="' + esc(label) + '">' +
+        var aria = (dir === "prev" ? "Previous story: " : "Next story: ") + o.name + ", " + label(o);
+        return '<a class="pg-pol pg-' + dir + '" href="story.html?id=' + encodeURIComponent(o.id) + '" aria-label="' + esc(aria) + '">' +
           '<span class="tape ' + (dir === "prev" ? "t-mint" : "t-pink") + '"></span>' +
           '<span class="pg-pic" style="background:' + esc(o.tint) + '">' +
             (o.photo ? '<img src="' + esc(o.photo) + '" alt="" loading="lazy">' : '<span class="initial" aria-hidden="true">' + esc(o.name.charAt(0)) + "</span>") + "</span>" +
           '<span class="pg-name marker">' + (dir === "prev" ? "← " + esc(o.name) : esc(o.name) + " →") + "</span>" +
-          '<span class="pg-prov">' + esc(o.province) + "</span></a>";
+          '<span class="pg-prov">' + esc(label(o)) + "</span></a>";
       };
       book.insertAdjacentHTML("afterend",
         '<nav class="pager" aria-label="More stories">' +

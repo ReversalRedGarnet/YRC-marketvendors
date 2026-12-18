@@ -8,9 +8,9 @@
   tags. Each share page has the tags written in (title, description, image, its own address) and
   then sends the visitor straight on to story.html?id={id}. Share the s/{id}/ address, not story.html.
 
-  Reads the story list from js/stories.js (without changing it). Uses only id, name, province and
-  the English quote, plus photo, tint and accent for the card. Stories with sample: true are
-  skipped unless -IncludeSamples is given.
+  Reads the story list from js/stories.js (without changing it). Uses only id, name, province,
+  market (optional; shown instead of the province when set) and the English quote, plus photo,
+  tint and accent for the card. Stories with sample: true are skipped unless -IncludeSamples is given.
   Share folders for ids that are gone (or are now samples) are deleted, but only if the folder
   holds nothing except an index.html this script made (it carries a marker comment) and its card.jpg.
   If any story can't be read, nothing is written and the script stops with the reason.
@@ -241,6 +241,7 @@ foreach ($entry in $stories) {
   $seen[$id] = $n
   $name = Get-Text $entry 'name' $n $true
   $province = Get-Text $entry 'province' $n $true
+  $market = Get-Text $entry 'market' $n $false
   $quote = ''
   if ($entry.Contains('quote') -and $null -ne $entry['quote']) {
     if ($entry['quote'] -isnot [System.Collections.Specialized.OrderedDictionary]) { Stop-Build "story #$n ('$id') quote should be { en, pis }" }
@@ -267,7 +268,7 @@ foreach ($entry in $stories) {
     $photoPath = Join-Path $PagesFolder ($photo -replace '/', '\')
     if (-not (Test-Path -LiteralPath $photoPath -PathType Leaf)) { Stop-Build "story '$id' photo $photo isn't there ($photoPath)" }
   }
-  [void]$pages.Add([pscustomobject]@{ id = $id; name = $name; province = $province; quote = $quote
+  [void]$pages.Add([pscustomobject]@{ id = $id; name = $name; province = $province; market = $market; quote = $quote
     tint = $colours['tint']; accent = $colours['accent']; photo = $photo; photoPath = $photoPath
     cardKey = ''; cardHash = ''; newCard = ''; cardNote = '' })
 }
@@ -278,9 +279,11 @@ function ConvertTo-Html([string]$s) {
 }
 
 function New-SharePage($p) {
-  $title = ConvertTo-Html "$($p.name), $($p.province) | $SiteName"
+  # the label is the market where the vendor sells, or the province when no market is set
+  $place = if ($p.market) { $p.market } else { $p.province }
+  $title = ConvertTo-Html "$($p.name), $place | $SiteName"
   $desc = if ($p.quote) { ConvertTo-Html ([string][char]0x201C + $p.quote + [char]0x201D) } else { ConvertTo-Html $NoQuote }
-  $alt = ConvertTo-Html "Portrait of $($p.name), a market vendor from $($p.province)"
+  $alt = if ($p.market) { ConvertTo-Html "Portrait of $($p.name), a market vendor at $($p.market)" } else { ConvertTo-Html "Portrait of $($p.name), a market vendor from $($p.province)" }
   $read = ConvertTo-Html ("Read $($p.name)" + [char]0x2019 + 's story')
   $url = ConvertTo-Html (Join-Url "s/$($p.id)/")
   # ?v= changes whenever the card does, so Facebook and LinkedIn fetch the new image instead of a cached one
@@ -419,7 +422,7 @@ $templateHash = if ($pages.Count -gt 0) { Get-FileSha $CardTemplate } else { '' 
 $toDraw = New-Object System.Collections.ArrayList
 foreach ($p in $pages) {
   # the key covers everything the card shows: the story's card fields, the photo's bytes, the template and the recipe
-  $fields = [ordered]@{ id = $p.id; name = $p.name; province = $p.province; quote = $p.quote; tint = $p.tint; accent = $p.accent; photo = $p.photo }
+  $fields = [ordered]@{ id = $p.id; name = $p.name; province = $p.province; market = $p.market; quote = $p.quote; tint = $p.tint; accent = $p.accent; photo = $p.photo }
   $photoHash = if ($p.photoPath) { Get-FileSha $p.photoPath } else { '' }
   $keyText = $CardRecipe + '|' + $templateHash + '|' + (ConvertTo-Json -InputObject $fields -Compress) + '|' + $photoHash
   $p.cardKey = (Get-Sha256Hex $utf8.GetBytes($keyText)).Substring(0, 16)
@@ -535,7 +538,7 @@ if ($toDraw.Count -gt 0) {
   foreach ($p in $toDraw) {
     $t0 = $clock.Elapsed.TotalSeconds
     $photoUrl = if ($p.photoPath) { ([Uri](Resolve-Path -LiteralPath $p.photoPath).Path).AbsoluteUri } else { '' }
-    $data = [ordered]@{ id = $p.id; name = $p.name; province = $p.province; quote = $p.quote; tint = $p.tint; accent = $p.accent; photo = $photoUrl }
+    $data = [ordered]@{ id = $p.id; name = $p.name; province = $p.province; market = $p.market; quote = $p.quote; tint = $p.tint; accent = $p.accent; photo = $photoUrl }
     $url = ([Uri]$CardTemplate).AbsoluteUri + '?data=' + [Uri]::EscapeDataString((ConvertTo-Json -InputObject $data -Compress))
 
     # 1. the template's own report: fonts, photo, sizes, safe area

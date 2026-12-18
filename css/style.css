@@ -161,7 +161,8 @@ html, body { overflow-x: hidden; }
 @keyframes pop { from { opacity: 0; transform: translateY(40px) rotate(-5deg) scale(.88); } }
 .focus .tape { top: -13px; left: 42%; width: 96px; height: 28px; transform: rotate(-5deg); }
 .focus .pic { position: relative; flex: 0 0 220px; height: 220px; aspect-ratio: auto; }
-.sticker { position: absolute; left: 12px; bottom: 12px; background: #0E0E0E; padding: 6px 12px; font-family: 'Permanent Marker', cursive; font-size: 15px; transform: rotate(-3deg); }
+.sticker { position: absolute; left: 12px; bottom: 12px; background: #0E0E0E; padding: 6px 12px; font-family: 'Permanent Marker', cursive; font-size: 15px; transform: rotate(-3deg);
+  max-width: calc(100% - 24px); } /* the same 12px margin on the right as on the left, so a long market label wraps short of the photo's edge */
 .focus .txt { flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 12px; padding: 16px 8px 4px; }
 .quote { margin: 0; font-family: 'Knewave', cursive; font-size: 30px; line-height: 1.1; text-wrap: balance; }
 .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
@@ -356,6 +357,7 @@ html, body { overflow-x: hidden; }
 .nb-4 .nb-quote { font-size: 44px; color: #3A2D22; max-width: 820px; margin-left: auto; margin-right: auto; }
 .nb-4 .nb-head, .nb-4 .nb-quote, .nb-4 .nb-credit { text-align: center; }
 .nb-4 .nb-credit { color: #4F493F; } /* darker on kraft, for 4.5:1 contrast */
+.nb-4 .nb-home { color: #3A2D22; } /* the "From" line in the kraft ink: the red from-line colour is only 3.5:1 on kraft */
 .nb-4 .nb-audio, .nb-4 .nb-summary { margin-left: auto; margin-right: auto; }
 .nb-4 .nb-audio { width: 100%; }
 .nb-4 .note-changed { background: #94D2C4; transform: rotate(-4deg); }

@@ -6,7 +6,8 @@
   By hand:     scripts/share-card.html?id=rose         (reads ../js/stories.js; photos from ../)
                &src=<stories file URL>  &root=<folder URL the photo path starts from>
                &guide  draws the 1000x530 safe area (red) and the centred square crop (blue)
-  The script:  scripts/share-card.html?data=<JSON: id, name, province, quote, tint, accent, photo URL>
+  The script:  scripts/share-card.html?data=<JSON: id, name, province, market (optional), quote, tint, accent, photo URL>
+               The sticker shows the market, or the province when there is no market.
 
   When it's done, document.title is "CARD " plus a JSON report the script reads. If anything is
   wrong (fonts not loaded, photo failed, text outside the safe area, a quote that doesn't fit),
@@ -123,7 +124,7 @@
     var list = window.STORIES || [], id = q.get("id"), st = null;
     for (var i = 0; i < list.length; i++) if (list[i].id === id) st = list[i];
     if (!st) return fail("no story with id " + id);
-    build({ id: st.id, name: st.name, province: st.province, quote: st.quote && st.quote.en || "", tint: st.tint, accent: st.accent },
+    build({ id: st.id, name: st.name, province: st.province, market: st.market || "", quote: st.quote && st.quote.en || "", tint: st.tint, accent: st.accent },
           st.photo ? new URL(st.photo, root).href : "");
   };
   document.head.appendChild(s);
@@ -147,7 +148,7 @@
         '<span class="tape t3" ' + tape + '></span>' +
         '<div class="inner">' +
           '<p class="name">' + esc(st.name) + "</p>" +
-          '<p class="sticker" style="color:' + accent + '">' + esc(st.province) + "</p>" +
+          '<p class="sticker" style="color:' + accent + '">' + esc(st.market || st.province) + "</p>" +
           '<div class="qbox"><p class="quote">“' + esc(quote) + "”</p></div>" +
           '<p class="sign"><span>Stori blong</span><span class="lift"><span class="strip" style="background:' + strip.colour + '">Kaikai</span></span></p>' +
         "</div></div>" +
@@ -191,6 +192,13 @@
     }
     r.name = { px: ns, wrapped: name.classList.contains("wrap") };
 
+    // sticker (a market name can be long): one line from 32px down to 22px; past that, two balanced lines at 22px.
+    // Before the quote, so the quote fits the room the sticker leaves. +10: its 6px margin and its 2deg tilt
+    var sticker = document.querySelector(".sticker"), ss;
+    for (ss = 32; ss >= 22; ss -= 2) { sticker.style.fontSize = ss + "px"; if (sticker.offsetWidth + 10 <= room) break; }
+    if (ss < 22) { ss = 22; sticker.style.fontSize = "22px"; sticker.style.whiteSpace = "normal"; sticker.style.textWrap = "balance"; }
+    r.sticker = { px: ss, wrapped: sticker.style.whiteSpace === "normal" };
+
     // quote: the largest size from 64px down that fits the space left; it goes down to 14px rather than spill
     r.quote = null;
     if (quote) {
@@ -216,7 +224,7 @@
     });
     if (r.outside.length) r.errors.push("outside the safe area: " + r.outside.join(", "));
 
-    // contrast: black on the tint, the province (accent) on the black sticker, black on the strip
+    // contrast: black on the tint, the market or province (accent) on the black sticker, black on the strip
     r.contrast = { inkOnTint: ratio(INK, tint), accentOnSticker: ratio(accent, INK), inkOnStrip: ratio(INK, strip.colour) };
     if (r.contrast.inkOnTint < 4.5) r.errors.push("the tint " + tint + " is too dark for black text (" + r.contrast.inkOnTint + ":1)");
     if (r.contrast.accentOnSticker < 4.5) r.errors.push("the accent " + accent + " is too dark on the black sticker (" + r.contrast.accentOnSticker + ":1)");
