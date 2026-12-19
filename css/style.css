@@ -81,6 +81,8 @@ button { font: inherit; }
 [data-theme="light"] .hero > .doodle, [data-theme="light"] .changed > .doodle { --d1: var(--d1-deep); --d2: var(--d2-deep); --d3: var(--d3-deep); --d4: var(--d4-deep); }
 .nb > .doodle.c2, .nb > .doodle.c3 { --d2: var(--d2-deep); --d3: var(--d3-deep); }
 .doodle:not(.filled) { fill: none; }
+/* the stories sheet's woven basket, 4px in from its inline left:-30px, so the rim's end stays on screen (the phone rule below moves it again) */
+.stories > .doodle.c4 { left: -26px !important; }
 
 /* ---------- nav ---------- */
 .nav { margin-top: 28px; transform: rotate(-0.6deg); }
@@ -513,7 +515,7 @@ html, body { overflow-x: hidden; }
   .foot > .doodle:first-of-type { left: 16% !important; top: -46px !important; }
   .foot > .doodle:last-of-type { left: 16px !important; }
   .changed > .doodle:last-of-type { right: -10px !important; }
-  .stories > .doodle.c4 { left: -14px !important; }
+  .stories > .doodle.c4 { left: -18px !important; } /* the basket's rim stays clear of the white focus card */
   /* keep the changed sheet's top cloud clear of the stories sheet's coconut */
   .changed > .doodle:first-of-type { left: 27% !important; }
 }
@@ -528,6 +530,8 @@ html, body { overflow-x: hidden; }
   /* story page: the tabs take the top right of the notebook, so its camera moves to the bottom corner
      and the nav's sparkle moves left, out from behind the tabs */
   .nb > .doodle.c1 { top: auto !important; bottom: -26px !important; right: -8px !important; }
+  /* the notebook's coconut leaf, 5px in from its inline left:-24px, so the stem's tip stays on screen */
+  .nb > .doodle.c2 { left: -19px !important; }
   .nav:has(~ .nb-main) > .doodle.c3 { right: auto !important; left: 44% !important; }
 }
 /* small phones: the footer's pineapple rises clear of the footer's torn top edge (on the footer paper it is too faint),
