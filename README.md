@@ -12,6 +12,7 @@ Plain static files: no server, no build step, relative paths only. It runs on Gi
 index.html        homepage: intro, 3D story carousel, "What has changed?"
 story.html        one story (story.html?id=rose)
 about.html        about the project, how we did it (#how), thank you
+rights.html       rights and removal: copyright, removal requests, the contact email
 css/style.css     all styles, including night and light colours
 js/boot.js        sets night/light before the page shows
 js/stories.js     THE STORY LIST: edit this to add stories
@@ -51,7 +52,7 @@ The carousel sizes itself to however many stories there are (up to 15 fits well)
 
 ## Removing a story
 
-Removal requests come to the contact address in "Rights and removal" on the About page.
+Removal requests come to the contact address on the "Rights and removal" page (`rights.html`).
 
 Delete its entry from `js/stories.js` and its files from `media/`. Then run `powershell -ExecutionPolicy Bypass -File scripts\build-share-pages.ps1` and commit, so its share folder in `s/` is removed too.
 

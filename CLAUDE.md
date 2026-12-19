@@ -5,7 +5,7 @@ Stori blong Kaikai: a static GitHub Pages site for A.D. Orihao's Yumi Rise Colle
 ## How to work
 
 - Work on one issue at a time. Change only what the task asks for, then stop and summarise what you changed.
-- Don't edit story content unless I explicitly say to. That covers `js/stories.js` entries, quotes, Pijin text and the About page wording. My own wording is final.
+- Don't edit story content unless I explicitly say to. That covers `js/stories.js` entries, quotes, Pijin text, and the wording of the About page and the Rights and removal page (`rights.html`). My own wording is final.
 - Commits go under my name only. Never add `Co-Authored-By` lines, "Generated with Claude Code" or any other Claude attribution to commits or PRs. Don't commit or push unless I ask.
 
 ## Tech rules
@@ -27,6 +27,7 @@ Stori blong Kaikai: a static GitHub Pages site for A.D. Orihao's Yumi Rise Colle
 - **Fonts:** Knewave for headlines and quotes (`.brush`), Permanent Marker for names, stickers and the nav (`.marker`), DM Sans for body text. No serif fonts.
 - **Themes:** night and light, both defined as CSS variables at the top of `css/style.css`. Anything new must work in both. Use the variables, not new hard-coded colours, where a colour changes between themes.
 - **Text:** running text stays in a single column. No headings with small labels or eyebrow lines above or below them. No cards with a thin coloured bar down one side.
+- **One main object per page:** Each page has its own main object and layout (drum, notebook, letter and so on). Don't reuse one page's layout for another. Keep the shared header, footer, fonts, paper, tape and colours.
 - **Doodles:** plants, food and weather, plus advocacy ones (megaphone, microphone, clipboard) on the About page only. New doodles follow one style: a 1.7 outline, finer 1.1–1.2 inner lines with `fill="none"`, and the `filled` tint. Leaves must be a real local plant (taro, banana, coconut), never a generic leaf. No umbrella. Only in corners and the gaps between sections, never over text. One variable, `--doodle-scale` (0.8) in `style.css`, sets the size of them all. A later sheet paints over the one before it, so a doodle must not hang into the next sheet; at 720px and narrower, rules in the phone media query keep them on screen and clear of the next sheet's tape. A doodle that sits on light paper (the notebook, the light theme's hero and changed sheets, the nav on phones) takes the darker `--d1-deep`…`--d4-deep` of its hue, so every doodle keeps at least 3:1 against what's behind it.
 
 ## Accessibility
@@ -48,7 +49,8 @@ Stori blong Kaikai: a static GitHub Pages site for A.D. Orihao's Yumi Rise Colle
 ```
 index.html        homepage: hero, 3D story carousel (#stories), "What has changed?" notes
 story.html        one story as a notebook sheet (#notebook); site.js fills .nb-inner from ?id= and adds the pager
-about.html        about the project, "How we did it" (#how), thank you, "Rights and removal" (#rights: copyright, removal requests and the contact email)
+about.html        about the project, "How we did it" (#how), thank you
+rights.html       "Rights and removal" as one letter (#main .letter): copyright, changing or removing a story, counting visits; an envelope over its corner holds the contact email, with a postage stamp
 404.html          "Page not found" sheet; GitHub Pages serves it at any wrong address, so an inline script first in <head> writes a <base href> (the repo folder on *.github.io, "/" on other hosts, none on file:); noindex, no preview tags, and deliberately no stats.js
 css/style.css     all styles: theme variables, paper/tape/doodle pieces, each section, responsive, reduced motion
 js/boot.js        runs in <head>: sets data-theme on <html> before first paint
@@ -58,10 +60,10 @@ js/stats.js       GoatCounter visits (/story/{id}), plays (play/{id}) and copied
 media/photos/     portraits named by story id (rose.jpg); README has prep rules
 media/audio/      short clips named by story id (rose.mp3); README has prep rules
 media/captions/   English captions for the clips (rose.vtt); README has the format
-media/share/default.jpg  1200x630 link-preview image for the three main pages
+media/share/default.jpg  1200x630 link-preview image for the four main pages
 s/{id}/index.html generated share pages: preview tags for social media, then a redirect to story.html?id={id}; s/{id}/card.jpg is the story's own preview card; don't edit by hand
 scripts/prepare-media.ps1  strips metadata from and compresses photos/audio from an originals folder outside the repo into media/ (dry run unless -Apply)
-scripts/build-share-pages.ps1  writes s/{id}/ from js/stories.js (skips samples unless -IncludeSamples) and removes its own stale folders; it also writes the site-wide preview tags between the "preview tags" markers in the three main pages' <head>; the site address is -SiteUrl at the top. It also draws each share page's card.jpg from scripts/share-card.html in headless Chrome or Edge, only when the story, its photo or the template changed, and warns about quotes set below 32px.
+scripts/build-share-pages.ps1  writes s/{id}/ from js/stories.js (skips samples unless -IncludeSamples) and removes its own stale folders; it also writes the site-wide preview tags between the "preview tags" markers in the four main pages' <head> (index, about, story, rights); the site address is -SiteUrl at the top. It also draws each share page's card.jpg from scripts/share-card.html in headless Chrome or Edge, only when the story, its photo or the template changed, and warns about quotes set below 32px.
 scripts/share-card.html  the 1200x630 story card template (not part of the site); open it as share-card.html?id=rose&guide to design
 favicon.svg       woven market basket, peach and cream on navy; browser tab icon. It carries a Content Credentials (C2PA) tag in its <metadata>, which is expected: keep it
 README.md         how to add/remove stories, prepare media and publish
@@ -72,7 +74,7 @@ ADDING-A-STORY.md step-by-step checklist for adding a story, from consent to com
 
 - **Load order on every page:** `boot.js` loads synchronously in `<head>`, then Google Fonts, then `style.css`. `stories.js` and then `site.js` load at the end of `<body>`.
 - **Theme state:** `boot.js` reads the `localStorage` key `ms-theme` (`night`/`light`, falling back to `prefers-color-scheme`) and sets it as `data-theme` on `<html>`. CSS keys off that attribute. `site.js` wires the `.mode` button, saves the choice and updates the button's `aria-label`. The button's icon shows the mode that is on now (moon in night, sun in light; CSS hides the other), while its `aria-label` says what a press does ("Switch to light mode" / "Switch to night mode").
-- **Shared header and footer:** the nav header and footer are copied into each of the three HTML pages and the 404 page. A change to them must be made in all four. The footer's small paragraph ends with the rights line (`.foot-rights`): "All rights reserved." and a "Rights and removal" link to `about.html#rights`. Links in running text use `.text-link` (the surrounding colour, underlined, thicker on hover). Each page marks its own nav link with `aria-current="page"` (the 404 page marks none).
+- **Shared header and footer:** the nav header and footer are copied into each of the four main pages (index, story, about, rights) and the 404 page. A change to them must be made in all five. The footer's small paragraph ends with the rights line (`.foot-rights`): "All rights reserved." and a "Rights and removal" link to `rights.html`. Links in running text use `.text-link` (the surrounding colour, underlined, thicker on hover). Each page marks its own nav link with `aria-current="page"` (the rights and 404 pages mark none: they have no nav link of their own).
 - **Logo:** "Stori blong" (`.logo-pre`) plus the "Kaikai" torn strip; below 360px only the strip shows, and the link's `aria-label` keeps the full name.
 - **Story data (`js/stories.js`):** each entry has `id`, `name`, `province`, `market`, `photo`, `audio`, `tint`, `accent`, plus `quote`, `changed` and `summary` as `{ en, pis }`. The story page also uses `layout` (1–4), `grows`, `photoAlt`, `recordedBy`, `photoBy`, and for the audio `audioLang`, `audioEn`, `captions`, `transcript` (`en` and `pis` are arrays of lines) and `voiceBy`. `approved` is in the data but not shown. Only `en` is shown; `pis` is kept for a possible Pijin version. `sample: true` marks placeholders, which are deleted before launch. The comment at the top of the file documents every field, and a blank entry at the bottom is ready to copy.
 - **`js/site.js` sections, each running only if its element exists:**
@@ -92,6 +94,7 @@ ADDING-A-STORY.md step-by-step checklist for adding a story, from consent to com
   - `.tape` with `t-mint`/`t-peach`/`t-pink`/`t-lilac`/`t-cream` gives the tape strips.
   - `.doodle` with `c1`–`c4` gives the doodles, coloured by `--d1`–`--d4`, with `.filled` for a tinted fill. They are absolutely positioned inline SVGs with `aria-hidden` and `pointer-events: none`.
   - `.polaroid` and `.pic` frame the photos.
+- **Rights page, the letter (the `rights page` section of `style.css`):** `.letter-main` (the `<main>`, 900px at most, centred) holds `.letter`, a `.sheet` with a `.page-clip` paper that is `#FFFDF8` in both themes, dark text and navy `h2`s, and three `.tape`s (`t-mint` top left, `t-pink` top right, `t-peach` bottom left), with no doodles on it. Its `.inner` has a deep bottom padding: that is the room `.envelope` covers. `.envelope` is the mint card (the same in both themes) over the letter's bottom right corner, tilted the other way, holding the contact line. `.stamp` (`aria-hidden`) is a cream postage stamp with a dashed mint edge and the woven basket doodle in `--d1-deep`. At 720px and narrower the tape comes in from the screen edges, the envelope sits under the letter at nearly full width, and the stamp floats in its top right corner with the text wrapping round it.
 - **Story page, the "notebook family" (the `story page: the notebook` section of `style.css`):**
   - `.nb` is the notebook sheet. It has its own pieces instead of `.sheet`/`.paper`:
     - `.nb-paper` (the torn `.page-clip` paper, with the shadow as a `drop-shadow` on the wrapper, because `clip-path` cuts off a `box-shadow`)

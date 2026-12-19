@@ -15,8 +15,9 @@
   holds nothing except an index.html this script made (it carries a marker comment) and its card.jpg.
   If any story can't be read, nothing is written and the script stops with the reason.
 
-  It also writes the site-wide preview tags into index.html, about.html and story.html, between the
-  "preview tags: start" and "preview tags: end" comments in each <head>, and touches nothing else there.
+  It also writes the site-wide preview tags into the four main pages, index.html, about.html,
+  story.html and rights.html, between the "preview tags: start" and "preview tags: end" comments in
+  each <head>, and touches nothing else there.
 
   Each share page also gets its own checked preview card, s/{id}/card.jpg, drawn from
   scripts/share-card.html in headless Chrome or Edge only when the story, its photo or the template
@@ -34,12 +35,12 @@
   Also writes share pages for the sample stories (for testing; rerun without it to remove them).
 
 .NOTES
-  Runs in Windows PowerShell 5.1. After a run, commit the s/ folder and the three pages.
+  Runs in Windows PowerShell 5.1. After a run, commit the s/ folder and the four main pages.
   The main pages use the shared media/share/default.jpg; share pages use their own card.jpg.
   Rendering a card needs Chrome or Edge (found from the registry and the usual install folders;
   -BrowserPath to choose one) and an internet connection for the Google Fonts.
   -StoriesFile, -OutFolder and -PagesFolder are for testing with copies outside the repo.
-  -PagesFolder is the site folder: the three pages, and media/photos for the cards.
+  -PagesFolder is the site folder: the four main pages, and media/photos for the cards.
   Exit codes: 0 done, 1 stories.js could not be read, a story is invalid, a card failed its checks,
   or a page's preview-tag markers (or its <title> or meta description) are missing or broken,
   2 refused (a folder in the way was not made by this script). On any error nothing is written.
@@ -327,10 +328,10 @@ function New-SharePage($p) {
   return ($lines -join "`n")
 }
 
-# ---------- the site-wide preview tags in the three main pages ----------
+# ---------- the site-wide preview tags in the four main pages ----------
 # Only the lines between the two marker comments are replaced. Title and description come from the
 # page's own <title> and meta description, so the wording stays in one place.
-$MainPages = [ordered]@{ 'index.html' = ''; 'about.html' = 'about.html'; 'story.html' = 'story.html' }
+$MainPages = [ordered]@{ 'index.html' = ''; 'about.html' = 'about.html'; 'story.html' = 'story.html'; 'rights.html' = 'rights.html' }
 $StartMark = '<!-- preview tags: start'
 $EndMark = '<!-- preview tags: end -->'
 $SiteImageAlt = 'Stori blong Kaikai: stories of the people who feed our towns'
@@ -631,6 +632,6 @@ if (Test-Path -LiteralPath $OutFolder) {
 }
 
 $skipped = $n - $pages.Count
-Write-Host ("build-share-pages: {0} share page(s) written, {1} card(s) drawn, {2} card(s) unchanged, {3} removed, {4} sample(s) skipped, preview tags changed in {5} of 3 main pages, {6:N1}s. Site address: {7}" -f $written, $drawn, ($pages.Count - $drawn), $removed, $skipped, $pagesChanged, $clock.Elapsed.TotalSeconds, $base)
+Write-Host ("build-share-pages: {0} share page(s) written, {1} card(s) drawn, {2} card(s) unchanged, {3} removed, {4} sample(s) skipped, preview tags changed in {5} of {8} main pages, {6:N1}s. Site address: {7}" -f $written, $drawn, ($pages.Count - $drawn), $removed, $skipped, $pagesChanged, $clock.Elapsed.TotalSeconds, $base, $MainPages.Count)
 if ($written -gt 0) { Write-Host "  Commit the s/ folder. Share links look like $(Join-Url "s/$($pages[0].id)/")" }
 exit 0
