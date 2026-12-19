@@ -56,9 +56,11 @@ button { font: inherit; }
 .torn { clip-path: polygon(0 8%,4% 0,9% 6%,15% 1%,22% 7%,30% 0,37% 5%,45% 1%,52% 8%,60% 2%,68% 7%,75% 0,83% 6%,90% 1%,96% 7%,100% 3%,99% 92%,95% 100%,88% 94%,80% 100%,72% 93%,64% 99%,56% 92%,48% 100%,40% 94%,32% 100%,24% 93%,16% 99%,8% 92%,2% 100%); }
 .page-clip { clip-path: polygon(0 1.2%,6% 0,13% 1%,21% 0.2%,30% 1.1%,39% 0,48% 0.9%,57% 0.1%,66% 1%,75% 0,84% 0.9%,92% 0.2%,100% 1%,99.4% 50%,100% 99%,93% 100%,85% 99.1%,76% 100%,67% 99.2%,58% 100%,49% 99%,40% 100%,31% 99.1%,22% 100%,13% 99.2%,5% 100%,0 99%,0.6% 50%); }
 .tape { position: absolute; height: 30px; width: 110px; z-index: 2; pointer-events: none; }
-.t-mint { background: rgba(148,210,196,0.85); } .t-peach { background: rgba(245,176,98,0.85); }
-.t-pink { background: rgba(246,165,181,0.85); } .t-lilac { background: rgba(217,163,224,0.85); }
-.t-cream { background: rgba(244,239,230,0.85); }
+/* the tape colours, the same in both themes (the variables are for pieces that pick a colour by position, like the how page's people) */
+:root { --tape-mint: rgba(148,210,196,0.85); --tape-peach: rgba(245,176,98,0.85); --tape-pink: rgba(246,165,181,0.85); --tape-lilac: rgba(217,163,224,0.85); --tape-cream: rgba(244,239,230,0.85); }
+.t-mint { background: var(--tape-mint); } .t-peach { background: var(--tape-peach); }
+.t-pink { background: var(--tape-pink); } .t-lilac { background: var(--tape-lilac); }
+.t-cream { background: var(--tape-cream); }
 
 /* a section that sits on its own cut-out sheet */
 .sheet { position: relative; --sheet-shadow: 0 30px 70px var(--shadow); }
@@ -78,7 +80,7 @@ button { font: inherit; }
    doodles wholly on the ground keep the theme colours. Here: the coral hero and peach changed sheets of the light theme, and the
    notebook's bottom-left c2 and its basket (c3), which sit on or overlap the paper at every width (the notebook papers are light in both themes).
    More in the phone media queries. */
-[data-theme="light"] .hero > .doodle, [data-theme="light"] .changed > .doodle { --d1: var(--d1-deep); --d2: var(--d2-deep); --d3: var(--d3-deep); --d4: var(--d4-deep); }
+[data-theme="light"] .hero > .doodle, [data-theme="light"] .changed > .doodle, [data-theme="light"] .team > .doodle { --d1: var(--d1-deep); --d2: var(--d2-deep); --d3: var(--d3-deep); --d4: var(--d4-deep); }
 .nb > .doodle.c2, .nb > .doodle.c3 { --d2: var(--d2-deep); --d3: var(--d3-deep); }
 .doodle:not(.filled) { fill: none; }
 /* the stories sheet's woven basket, 4px in from its inline left:-30px, so the rim's end stays on screen (the phone rule below moves it again) */
@@ -91,7 +93,8 @@ button { font: inherit; }
 .nav .inner { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; padding: 20px 30px 22px; }
 .logo { text-decoration: none; font-size: 28px; line-height: 1; color: #0E0E0E; }
 .logo .torn { background: var(--logo-strip); padding: 4px 12px 8px; display: inline-block; transform: rotate(2deg); }
-.nav nav { display: flex; flex-wrap: wrap; gap: 2px; align-items: center; }
+/* logo on the left; the links and then the night/light button on the right (the button sits beside the <nav>, not in it) */
+.nav nav { display: flex; flex-wrap: wrap; gap: 2px; align-items: center; margin-left: auto; }
 .navl { position: relative; padding: 12px 14px; text-decoration: none; font-size: 19px; color: #0E0E0E; }
 .navl:hover { opacity: 0.65; }
 .navl[aria-current="page"] svg { display: block; }
@@ -206,21 +209,22 @@ html, body { overflow-x: hidden; }
 .foot > .paper > div { background: var(--footer); }
 .foot .inner { color: var(--footer-ink); display: flex; flex-wrap: wrap; gap: 24px; justify-content: space-between; align-items: center; padding: 44px 48px; }
 .foot .big { margin: 0; font-size: 26px; max-width: 480px; text-wrap: balance; }
-.foot .small { margin: 0; font-size: 15px; color: var(--footer-body); max-width: 420px; }
-/* the rights line: its own line, in the same column as the text above it */
-.foot-rights { display: block; margin-top: 8px; }
+.foot .small { margin: 0; font-size: 15px; color: var(--footer-body); }
+/* the right-hand column: the small print, then the page links on their own line, in the marker font, each at least 44px tall to tap */
+.foot-col { max-width: 420px; display: flex; flex-direction: column; gap: 4px; }
+.foot-links { display: flex; flex-wrap: wrap; gap: 0 26px; }
+.foot-links a { display: inline-flex; align-items: center; min-height: 44px; font-size: 18px; color: var(--footer-ink); text-underline-offset: 5px; }
 /* the footer is the colour of --d1 in the night theme, so focus outlines here use the footer's ink */
 .foot :focus-visible { outline-color: var(--footer-ink); }
 
-/* ---------- inner pages (story, about) ---------- */
+/* ---------- inner pages (about, 404) ---------- */
 .plain { transform: rotate(-0.6deg); }
 .plain > .paper > div { background: var(--stories); }
 .plain .inner { padding: 64px; color: var(--stories-ink); display: flex; flex-direction: column; gap: 28px; }
 .plain h1 { margin: 0; font-size: clamp(44px, 6vw, 80px); line-height: 1; }
 .plain h2 { margin: 12px 0 0; font-size: 36px; line-height: 1.1; }
-.plain p, .plain li { max-width: 680px; }
-.plain ul { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 8px; }
-/* links in running text (the footer's rights link, the rights page's email): the surrounding text colour, underlined,
+.plain p { max-width: 680px; }
+/* links in running text (the footer's page links, the rights page's email): the surrounding text colour, underlined,
    a thicker underline on hover; long addresses may break anywhere rather than push the page sideways */
 .text-link { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; overflow-wrap: anywhere; }
 .text-link:hover { text-decoration-thickness: 3px; }
@@ -251,6 +255,65 @@ html, body { overflow-x: hidden; }
 .stamp .doodle { position: static; width: 72px; height: 72px; --d1: var(--d1-deep); }
 /* the nav's coconut moves left on this page, off the letter's pink tape */
 .nav:has(~ .letter-main) > .doodle.c3 { right: 26% !important; }
+/* story pages, above the phone sizes: the nav's coconut sits nearer the right edge, off the notebook's tape */
+@media (min-width: 721px) { .nav:has(~ .nb-main) > .doodle.c3 { right: 9% !important; } }
+
+/* ---------- how page: a clipboard, a polaroid and a sticky note, then the people on a hero-coloured sheet ----------
+   The clipboard, its sheet, the polaroids and the sticky note are the same in both themes; the people's sheet uses the hero colours. */
+.how-main { display: flex; flex-direction: column; gap: 72px; }
+.how-top { display: flex; flex-wrap: wrap; gap: 56px 52px; align-items: flex-start; padding-top: 30px; }
+/* the board (::before) and the metal clip (::after) are drawn in CSS; the clip overlaps the top of the sheet */
+.clipboard { position: relative; flex: 1 1 600px; min-width: 0; transform: rotate(-1deg); }
+.clipboard::before { content: ""; position: absolute; inset: 0; border-radius: 22px; background: #B98A54;
+  box-shadow: 0 26px 50px var(--shadow), inset 0 0 0 3px rgba(60,35,10,0.35); }
+.clipboard::after { content: ""; position: absolute; z-index: 3; top: -26px; left: 50%; width: 210px; height: 66px; margin-left: -105px;
+  border: 2px solid #F4EFE6; border-radius: 16px 16px 8px 8px;
+  background: radial-gradient(circle at 50% 20px, #F4EFE6 9.5px, transparent 10.5px), #0E0E0E; }
+.cb-sheet { position: relative; margin: 0 26px; padding: 30px 0 28px; }
+.cb-sheet > .page-clip { position: absolute; inset: 26px 0 24px; background: #F4EFE6; }
+.cb-inner { position: relative; padding: 62px 48px 56px; color: #0E0E0E; }
+.cb-inner h1 { margin: 0 0 34px; font-size: clamp(40px, 11vw, 68px); line-height: 1; }
+.ticks { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 26px; font-size: 18px; line-height: 1.6; }
+.ticks li { display: flex; gap: 20px; align-items: flex-start; }
+/* the hand-drawn ticked box before each line: a black box and a tick that takes the next of three inks */
+.tick { flex: 0 0 38px; width: 38px; height: 38px; margin-top: -3px; fill: none; stroke-linecap: round; stroke-linejoin: round; transform: rotate(var(--tilt)); }
+.tick path:first-child { stroke: #0E0E0E; stroke-width: 1.8; }
+.tick path:last-child { stroke: var(--ink3); stroke-width: 3; }
+.ticks li:nth-child(3n+1) .tick { --ink3: #15574A; --tilt: -3deg; }
+.ticks li:nth-child(3n+2) .tick { --ink3: #B3392E; --tilt: 2deg; }
+.ticks li:nth-child(3n) .tick { --ink3: #1E2F4A; --tilt: -1deg; }
+.how-side { flex: 0 1 350px; min-width: 0; display: flex; flex-direction: column; gap: 72px; padding-top: 34px; }
+.how-photo { position: relative; margin: 0 0 0 30px; width: 310px; max-width: 100%; background: #FFFFFF; color: #0E0E0E; padding: 12px 12px 14px;
+  transform: rotate(3deg); box-shadow: 0 18px 36px rgba(0,0,0,0.35); }
+.how-ph { aspect-ratio: 4 / 3; background: #BFE3DA; display: flex; align-items: center; justify-content: center; font-size: 15px; color: #3A342C; }
+.how-photo figcaption { font-size: 18px; line-height: 1.2; padding-top: 12px; }
+.sticky { position: relative; background: #F5B062; color: #0E0E0E; padding: 40px 28px 32px; transform: rotate(1.6deg); box-shadow: 0 18px 36px rgba(0,0,0,0.32); }
+.sticky h2 { margin: 0 0 16px; font-size: 31px; line-height: 1.1; }
+.sticky ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 12px; font-size: 19px; line-height: 1.3; }
+.team { transform: rotate(0.7deg); margin: 0 -16px; }
+.team > .paper > div { background: var(--hero); }
+.team .inner { padding: 68px 64px 76px; color: var(--hero-ink); display: flex; flex-direction: column; gap: 40px; }
+.team h2 { margin: 0; font-size: 56px; line-height: 1; }
+/* the people: centred rows of polaroids, 240px at most, so three to seven sit well; five or six go three to a row */
+.people { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 32px 30px; }
+.people:has(> .person:nth-child(5):last-child), .people:has(> .person:nth-child(6):last-child) { max-width: 780px; margin: 0 auto; }
+.person { position: relative; container-type: inline-size; flex: 0 1 240px; min-width: 0; display: flex; flex-direction: column; background: #FFFFFF; color: #0E0E0E; padding: 10px 10px 16px;
+  transform: rotate(var(--tilt)); box-shadow: 0 16px 30px rgba(0,0,0,0.35); }
+.person::before { content: ""; position: absolute; z-index: 2; top: -12px; left: 32%; width: 76px; height: 24px; background: var(--tape); transform: rotate(var(--tape-tilt)); }
+.person-pic { aspect-ratio: 1 / 1; background: var(--tint); display: flex; align-items: center; justify-content: center; font-family: 'Knewave', cursive; font-size: 56px; color: rgba(14,14,14,0.55); }
+/* the name shrinks with its polaroid (cqi), so a long word like "[PHOTOGRAPHER" still fits on phones; breaking anywhere is the last resort */
+.person-name { margin: 12px 0 2px; font-size: min(18px, 10.5cqi); line-height: 1.2; overflow-wrap: anywhere; }
+.person-role { font-size: 15px; line-height: 1.35; color: #3A342C; }
+.person:nth-child(4n+1) { --tilt: -2.5deg; --tape: var(--tape-peach); --tape-tilt: -5deg; --tint: #C9D8F0; }
+.person:nth-child(4n+2) { --tilt: 2deg; --tape: var(--tape-mint); --tape-tilt: 4deg; --tint: #F8C3BE; }
+.person:nth-child(4n+3) { --tilt: -1.5deg; --tape: var(--tape-pink); --tape-tilt: -3deg; --tint: #BFE3DA; }
+.person:nth-child(4n) { --tilt: 2.5deg; --tape: var(--tape-lilac); --tape-tilt: 6deg; --tint: #E6C7EB; }
+/* below 1100px the clipboard takes the full width and the polaroid and sticky note sit side by side under it */
+@media (max-width: 1099px) {
+  .how-side { flex: 1 1 100%; flex-direction: row; flex-wrap: wrap; align-items: flex-start; gap: 56px 52px; padding-top: 0; }
+  .how-photo { margin: 0; flex: 0 1 310px; }
+  .sticky { flex: 1 1 300px; max-width: 420px; }
+}
 /* under the story sheet: taped polaroids for the previous and next stories, "All stories" between them */
 .pager { display: flex; justify-content: space-between; align-items: center; gap: 24px; padding: 12px 8px 0; }
 .pager a { text-decoration: none; }
@@ -511,11 +574,17 @@ html, body { overflow-x: hidden; }
 @media (max-width: 980px) { .scene { transform: scale(calc(.66 * var(--drum-fit, 1))); } .stage { height: calc(400px * var(--drum-fit, 1)); } .spin { top: calc(182px * var(--drum-fit, 1) - 32px); } }
 /* the nav wraps below 840px (and stays wrapped after the phone padding kicks in at 720px).
    Once it wraps the logo sits at the top: give it equal room above and below, enough to clear the tape. */
-@media (max-width: 839px) { .nav .inner { padding-top: 32px; padding-bottom: 32px; } }
+@media (max-width: 839px) {
+  .nav .inner { padding-top: 32px; padding-bottom: 32px; }
+  /* wrapped: the night/light button stays on the logo's row, and the links take the row below, lined up with the logo */
+  .toggles { order: 1; margin-left: auto; }
+  .mode { margin-left: 0; }
+  .nav nav { order: 2; flex: 1 0 100%; margin-left: -14px; }
+}
 /* narrow screens: the headings and text reach the corner doodles, so tuck those doodles into the sheet's corners
    (!important because their positions are inline styles in the HTML) */
 @media (max-width: 767px) {
-  .hero > .doodle.c1, .stories > .doodle.c2, .changed > .doodle.c2, .plain > .doodle:first-of-type { top: -24px !important; right: -10px !important; }
+  .hero > .doodle.c1, .stories > .doodle.c2, .changed > .doodle.c2, .plain > .doodle:first-of-type, .team > .doodle { top: -24px !important; right: -10px !important; }
   /* tucked up, the stories basket reaches the light theme's coral hero: darker colour (see the doodle colours) */
   [data-theme="light"] .stories > .doodle.c2 { --d2: var(--d2-deep); }
   .plain > .doodle:last-of-type { bottom: -20px !important; right: 48px !important; }
@@ -533,9 +602,15 @@ html, body { overflow-x: hidden; }
   .foot { margin: 0; }
   .sec-title, .changed h2 { font-size: 42px; }
   .focus .pic { flex-basis: 100%; height: 220px; }
-  /* the gap under the nav is too short for its doodles here (the next sheet's tape fills it), so they straddle the nav's bottom edge,
-     partly on the nav paper: they take the darker colours too */
-  .nav > .doodle { bottom: -18px !important; --d1: var(--d1-deep); --d2: var(--d2-deep); --d3: var(--d3-deep); --d4: var(--d4-deep); }
+  /* the gap under the nav is shorter here: its doodles sit just below the nav's bottom edge, wholly on the ground in the theme colours,
+     above the next sheet, at spots clear of each page's tape, tabs and clip */
+  .nav > .doodle { top: calc(100% + 4px) !important; bottom: auto !important; right: auto !important; }
+  .nav > .doodle.c1 { left: 60% !important; } .nav > .doodle.c3 { left: 78% !important; }
+  .nav:has(~ .letter-main) > .doodle.c1 { left: 30% !important; } .nav:has(~ .letter-main) > .doodle.c3 { left: 52% !important; }
+  .nav:has(~ .nb-main) > .doodle.c1 { left: 28% !important; } .nav:has(~ .nb-main) > .doodle.c3 { left: 42% !important; }
+  /* the logo and the night/light button share a row down to 360px (below that only the strip shows) */
+  .nav .inner { column-gap: 8px; }
+  .logo { font-size: min(28px, 6.9vw); }
   /* the sheets reach the screen edges here: bring the doodles that hung off them back on screen
      (the pineapple goes into the gap above the footer: on the footer paper it is the same colour as the paper) */
   .foot > .doodle:first-of-type { left: 16% !important; top: -46px !important; }
@@ -557,7 +632,40 @@ html, body { overflow-x: hidden; }
   .envelope { position: relative; right: auto; bottom: auto; width: auto; margin: 20px 6px 0; transform: rotate(1.5deg); padding: 22px 20px; font-size: 17px; }
   .stamp { position: relative; top: auto; right: auto; float: right; width: 74px; height: 88px; margin: 0 0 10px 14px; }
   .stamp .doodle { width: 58px; height: 58px; }
-  .nav:has(~ .letter-main) > .doodle.c3 { right: 40% !important; }
+}
+/* how page on phones: clipboard at full width, then the photo, the sticky note, and the people two to a row */
+@media (max-width: 720px) {
+  .how-main { gap: 48px; padding-bottom: 18px; } /* room above the footer for its pineapple */
+  .how-top { gap: 44px; padding-top: 24px; }
+  .clipboard { flex-basis: 100%; transform: rotate(-0.6deg); }
+  .clipboard::before { border-radius: 16px; }
+  .clipboard::after { top: -20px; width: 150px; height: 54px; margin-left: -75px; background: radial-gradient(circle at 50% 17px, #F4EFE6 8px, transparent 9px), #0E0E0E; }
+  .cb-sheet { margin: 0 12px; padding: 24px 0 20px; }
+  .cb-sheet > .page-clip { inset: 20px 0 16px; }
+  .cb-inner { padding: 48px 18px 36px; }
+  .cb-inner h1 { margin-bottom: 26px; }
+  .ticks { gap: 20px; font-size: 17px; }
+  .ticks li { gap: 12px; }
+  .tick { flex-basis: 30px; width: 30px; height: 30px; margin-top: -2px; }
+  .how-side { display: grid; gap: 48px; } /* a grid, not a flex column: Chrome sizes a flex column's polaroid before stretching it, and the caption spills out */
+  .how-photo { flex: none; width: auto; margin: 0 8px; transform: rotate(2deg); }
+  .sticky { flex: none; max-width: none; margin: 0 6px; padding: 34px 22px 26px; transform: rotate(1deg); }
+  .team { margin: 0; }
+  .team .inner { padding: 44px 22px 52px; gap: 32px; }
+  .team h2 { font-size: 42px; }
+  .people { gap: 26px 16px; }
+  .people:has(> .person:nth-child(5):last-child), .people:has(> .person:nth-child(6):last-child) { max-width: none; }
+  .person { flex-basis: calc(50% - 8px); padding: 8px 8px 12px; }
+  .person::before { width: 60px; height: 22px; left: 28%; }
+  .person-pic { font-size: 40px; }
+  .person-name { font-size: min(16px, 11.5cqi); margin-top: 10px; }
+  .person-role { font-size: 14px; }
+}
+/* the smallest phones: thinner margins, so the two polaroids per row are wide enough for the names to stay readable */
+@media (max-width: 360px) {
+  .team .inner { padding-left: 14px; padding-right: 14px; }
+  .people { gap: 22px 10px; }
+  .person { flex-basis: calc(50% - 5px); padding: 6px 6px 10px; }
 }
 /* the smallest phones: the full name would push the "Kaikai" strip onto a second line, so show only the strip
    (the link's aria-label still reads the full name) */
@@ -566,18 +674,19 @@ html, body { overflow-x: hidden; }
   .scene { transform: scale(calc(.46 * var(--drum-fit, 1))); } .stage { height: calc(280px * var(--drum-fit, 1)); overflow: hidden; margin: 0 -22px; width: calc(100% + 44px); }
   .spin { top: calc(126px * var(--drum-fit, 1) - 26px); width: 52px; height: 52px; } .spin.prev { left: 10px; } .spin.next { right: 10px; }
   .notes { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; } .notes li { min-height: 100px; font-size: 17px; margin-top: 0 !important; }
-  /* story page: the tabs take the top right of the notebook, so its camera moves to the bottom corner
-     and the nav's sparkle moves left, out from behind the tabs */
+  /* story page: the tabs take the top right of the notebook, so its camera moves to the bottom corner */
   .nb > .doodle.c1 { top: auto !important; bottom: -26px !important; right: -8px !important; }
   /* the notebook's coconut leaf, 5px in from its inline left:-24px, so the stem's tip stays on screen */
   .nb > .doodle.c2 { left: -19px !important; }
-  .nav:has(~ .nb-main) > .doodle.c3 { right: auto !important; left: 44% !important; }
 }
 /* small phones: the footer's pineapple rises clear of the footer's torn top edge (on the footer paper it is too faint),
-   and on the story page the nav's coconut moves further left, off the notebook's "Listen" tab */
+   and on the story page the nav's doodles are hidden: between the notebook's tape and its tabs there is no room for them;
+   on the homepage the stories sheet's coconut tucks further into its corner and the changed sheet's top cloud steps left, so both stay clear of the "1 of 12" counter */
 @media (max-width: 400px) {
   .foot > .doodle:first-of-type { top: -54px !important; }
-  .nav:has(~ .nb-main) > .doodle.c3 { left: 36% !important; }
+  .nav:has(~ .nb-main) > .doodle { display: none; }
+  .stories > .doodle.c3 { left: 18px !important; }
+  .changed > .doodle:first-of-type { left: 22% !important; }
 }
 
 @media (prefers-reduced-motion: reduce) {

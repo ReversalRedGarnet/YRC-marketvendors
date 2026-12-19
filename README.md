@@ -11,7 +11,8 @@ Plain static files: no server, no build step, relative paths only. It runs on Gi
 ```
 index.html        homepage: intro, 3D story carousel, "What has changed?"
 story.html        one story (story.html?id=rose)
-about.html        about the project, how we did it (#how), thank you
+about.html        about the project, thank you
+how.html          how we did it: the steps, what we asked, who made this
 rights.html       rights and removal: copyright, removal requests, the contact email
 css/style.css     all styles, including night and light colours
 js/boot.js        sets night/light before the page shows
@@ -61,4 +62,8 @@ The files then disappear from the site, but they stay in the repository's histor
 ## Still to check
 
 - **Fonts:** Knewave, Permanent Marker and DM Sans load from Google Fonts. If you buy the Font Bundles originals ("Artsy Brush" and others), check the licence allows web use, add the `.woff2` files and update `css/style.css`.
-- **Placeholder:** `[PHOTOGRAPHER NAME]` appears in the footer and on the About page.
+- **Placeholders** to fill in before launch:
+  - `[PHOTOGRAPHER NAME]`: the footer (on every page), "Thank you" on the About page, and the second polaroid in "Who made this" on `how.html`. The sample stories in `js/stories.js` use it for `photoBy` too; those go when the samples are deleted.
+  - `[VOLUNTEER NAME]` and `[PROVINCE]`: the two volunteer polaroids in "Who made this" on `how.html`. Add or remove one `<li class="person">` line per person (see CLAUDE.md).
+  - `[QUESTION 1]` to `[QUESTION 4]`: the "What we asked" note on `how.html`.
+  - The "Photo" box beside the clipboard on `how.html` (captioned "Recording at the market"): swap it for a real photo, prepared like the portraits.
