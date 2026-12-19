@@ -48,7 +48,7 @@ Stori blong Kaikai: a static GitHub Pages site for A.D. Orihao's Yumi Rise Colle
 ```
 index.html        homepage: hero, 3D story carousel (#stories), "What has changed?" notes
 story.html        one story as a notebook sheet (#notebook); site.js fills .nb-inner from ?id= and adds the pager
-about.html        about the project, "How we did it" (#how), thank you
+about.html        about the project, "How we did it" (#how), thank you, "Rights and removal" (#rights: copyright, removal requests and the contact email)
 404.html          "Page not found" sheet; GitHub Pages serves it at any wrong address, so an inline script first in <head> writes a <base href> (the repo folder on *.github.io, "/" on other hosts, none on file:); noindex, no preview tags, and deliberately no stats.js
 css/style.css     all styles: theme variables, paper/tape/doodle pieces, each section, responsive, reduced motion
 js/boot.js        runs in <head>: sets data-theme on <html> before first paint
@@ -72,7 +72,7 @@ ADDING-A-STORY.md step-by-step checklist for adding a story, from consent to com
 
 - **Load order on every page:** `boot.js` loads synchronously in `<head>`, then Google Fonts, then `style.css`. `stories.js` and then `site.js` load at the end of `<body>`.
 - **Theme state:** `boot.js` reads the `localStorage` key `ms-theme` (`night`/`light`, falling back to `prefers-color-scheme`) and sets it as `data-theme` on `<html>`. CSS keys off that attribute. `site.js` wires the `.mode` button, saves the choice and updates the button's `aria-label`.
-- **Shared header and footer:** the nav header and footer are copied into each of the three HTML pages and the 404 page. A change to them must be made in all four. Each page marks its own nav link with `aria-current="page"` (the 404 page marks none).
+- **Shared header and footer:** the nav header and footer are copied into each of the three HTML pages and the 404 page. A change to them must be made in all four. The footer's small paragraph ends with the rights line (`.foot-rights`): "All rights reserved." and a "Rights and removal" link to `about.html#rights`. Links in running text use `.text-link` (the surrounding colour, underlined, thicker on hover). Each page marks its own nav link with `aria-current="page"` (the 404 page marks none).
 - **Logo:** "Stori blong" (`.logo-pre`) plus the "Kaikai" torn strip; below 360px only the strip shows, and the link's `aria-label` keeps the full name.
 - **Story data (`js/stories.js`):** each entry has `id`, `name`, `province`, `market`, `photo`, `audio`, `tint`, `accent`, plus `quote`, `changed` and `summary` as `{ en, pis }`. The story page also uses `layout` (1–4), `grows`, `photoAlt`, `recordedBy`, `photoBy`, and for the audio `audioLang`, `audioEn`, `captions`, `transcript` (`en` and `pis` are arrays of lines) and `voiceBy`. `approved` is in the data but not shown. Only `en` is shown; `pis` is kept for a possible Pijin version. `sample: true` marks placeholders, which are deleted before launch. The comment at the top of the file documents every field, and a blank entry at the bottom is ready to copy.
 - **`js/site.js` sections, each running only if its element exists:**

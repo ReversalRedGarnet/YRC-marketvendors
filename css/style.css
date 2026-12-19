@@ -203,6 +203,10 @@ html, body { overflow-x: hidden; }
 .foot .inner { color: var(--footer-ink); display: flex; flex-wrap: wrap; gap: 24px; justify-content: space-between; align-items: center; padding: 44px 48px; }
 .foot .big { margin: 0; font-size: 26px; max-width: 480px; text-wrap: balance; }
 .foot .small { margin: 0; font-size: 15px; color: var(--footer-body); max-width: 420px; }
+/* the rights line: its own line, in the same column as the text above it */
+.foot-rights { display: block; margin-top: 8px; }
+/* the footer is the colour of --d1 in the night theme, so focus outlines here use the footer's ink */
+.foot :focus-visible { outline-color: var(--footer-ink); }
 
 /* ---------- inner pages (story, about) ---------- */
 .plain { transform: rotate(-0.6deg); }
@@ -212,6 +216,11 @@ html, body { overflow-x: hidden; }
 .plain h2 { margin: 12px 0 0; font-size: 36px; line-height: 1.1; }
 .plain p, .plain li { max-width: 680px; }
 .plain ul { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 8px; }
+#rights { scroll-margin-top: 24px; } /* the footer's "Rights and removal" link lands here with room above the heading */
+/* links in running text (the footer's rights link, the About page's email): the surrounding text colour, underlined,
+   a thicker underline on hover; long addresses may break anywhere rather than push the page sideways */
+.text-link { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; overflow-wrap: anywhere; }
+.text-link:hover { text-decoration-thickness: 3px; }
 /* under the story sheet: taped polaroids for the previous and next stories, "All stories" between them */
 .pager { display: flex; justify-content: space-between; align-items: center; gap: 24px; padding: 12px 8px 0; }
 .pager a { text-decoration: none; }
