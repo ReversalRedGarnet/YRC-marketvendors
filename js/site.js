@@ -187,6 +187,75 @@
     render(false);
   }
 
+  /* ---------- themes: the homepage's "What has changed?" notes, and the changed page's pinboard ---------- */
+  (function () {
+    var homeNotes = document.getElementById("theme-notes"), board = document.getElementById("pinboard");
+    if (!homeNotes && !board) return;
+    var said = function (s) { return s.changed && s.changed.en ? String(s.changed.en).trim() : ""; };
+    /* every theme, in list order, with the stories that name it and have a changed line; any other story is left off, with a warning */
+    var groups = (window.THEMES || []).map(function (t, i) { return { t: t, i: i, list: [] }; });
+    STORIES.forEach(function (s) {
+      var g = groups.filter(function (x) { return x.t.id === s.theme; })[0];
+      if (!said(s)) console.warn('Stori blong Kaikai: story "' + s.id + '" has no "changed" line, so it is left off the "What has changed?" board.');
+      else if (!g) console.warn('Stori blong Kaikai: story "' + s.id + '" has the unknown theme "' + s.theme + '", so it is left off the "What has changed?" board.');
+      else g.list.push(s);
+    });
+    /* a theme no story uses yet doesn't show */
+    groups = groups.filter(function (g) { return g.list.length; });
+
+    /* homepage: one taped note per theme title; the colours and tilts cycle through five, by position (style.css) */
+    if (homeNotes) {
+      var turn = [-4, 5, -3, 4, -5];
+      homeNotes.innerHTML = groups.map(function (g, k) {
+        return '<li><span class="tape ' + (k % 5 === 1 ? "t-peach" : "t-cream") + '" style="transform:rotate(' + turn[k % 5] + 'deg)"></span>' + esc(g.t.title) + "</li>";
+      }).join("");
+      homeNotes.hidden = !groups.length;
+    }
+
+    /* changed page: one row per theme, its title on a torn strip and its notes pegged to a string.
+       The row's colour comes from the theme's place in the list (pb-c1 to pb-c5), so it stays put when another theme is empty.
+       Most notes take it; one in three is cream (never a theme's only note). Each note is one link to the story. */
+    if (board) {
+      board.innerHTML = groups.map(function (g, row) {
+        var many = g.list.length > 1;
+        var notes = g.list.map(function (s, j) {
+          var pic = '<span class="pb-pic" aria-hidden="true"><span class="pb-ph" style="background:' + esc(s.tint) + '">' +
+            photoHTML(s.photo, "", '<span class="pb-initial">' + esc(s.name.charAt(0)) + "</span>", ' loading="lazy"') + "</span></span>";
+          /* read out as the words, then "name, place" (no initial); it starts with the visible words, as a link's name should */
+          var heard = said(s) + " " + s.name + ", " + label(s);
+          return '<li class="pb-li"><a class="pb-note' + (many && (row + j) % 3 === 0 ? " cream" : "") + '" href="story.html?id=' + encodeURIComponent(s.id) + '" aria-label="' + esc(heard) + '">' +
+            '<span class="pb-said marker">' + esc(said(s)) + "</span>" +
+            '<span class="pb-who">' + pic + '<span class="pb-id"><span class="pb-name">' + esc(s.name) + "</span>" +
+            '<span class="pb-place">' + esc(label(s)) + "</span></span></span></a></li>";
+        }).join("");
+        return '<div class="pb-row pb-c' + (g.i % 5 + 1) + '"><div class="pb-head"><h2 class="pb-title brush torn">' + esc(g.t.title) + "</h2></div>" +
+          '<div class="pb-wrap"><div class="pb-strings" aria-hidden="true"></div><ul class="pb-notes">' + notes + "</ul></div></div>";
+      }).join("");
+      board.closest(".pb-board").hidden = !groups.length;
+
+      /* one string per line of notes: a wrapped line gets its own. Redrawn when a row changes size (the window, the fonts loading).
+         Phones hide the strings and tape the notes instead (style.css). */
+      var curves = ["M0 4C22 14 46 17 62 13S88 7 100 3", "M0 5C26 15 50 16 66 12S90 6 100 4", "M0 3C18 12 42 17 60 14S86 7 100 5"];
+      var wraps = board.querySelectorAll(".pb-wrap");
+      var strings = function () {
+        wraps.forEach(function (w, row) {
+          var tops = [];
+          w.querySelectorAll(".pb-li").forEach(function (li) { if (tops.indexOf(li.offsetTop) < 0) tops.push(li.offsetTop); });
+          var layer = w.querySelector(".pb-strings");
+          if (layer.getAttribute("data-tops") === tops.join()) return;
+          layer.setAttribute("data-tops", tops.join());
+          layer.innerHTML = tops.map(function (t, k) {
+            return '<svg viewBox="0 0 100 20" preserveAspectRatio="none" style="top:' + (t - 12) + 'px"><path d="' + curves[(row + k) % 3] + '"/></svg>';
+          }).join("");
+        });
+      };
+      strings();
+      if (window.ResizeObserver) { var ro = new ResizeObserver(strings); wraps.forEach(function (w) { ro.observe(w); }); }
+      else window.addEventListener("resize", strings);
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(strings);
+    }
+  })();
+
   /* ---------- story page: one notebook sheet, in one of four layouts ---------- */
   var book = document.getElementById("notebook");
   if (book) {

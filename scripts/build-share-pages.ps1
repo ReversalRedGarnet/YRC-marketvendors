@@ -15,8 +15,8 @@
   holds nothing except an index.html this script made (it carries a marker comment) and its card.jpg.
   If any story can't be read, nothing is written and the script stops with the reason.
 
-  It also writes the site-wide preview tags into the five main pages, index.html, about.html,
-  story.html, rights.html and how.html, between the "preview tags: start" and "preview tags: end" comments in
+  It also writes the site-wide preview tags into the six main pages, index.html, about.html,
+  story.html, rights.html, how.html and changed.html, between the "preview tags: start" and "preview tags: end" comments in
   each <head>, and touches nothing else there.
 
   Each share page also gets its own checked preview card, s/{id}/card.jpg, drawn from
@@ -35,12 +35,12 @@
   Also writes share pages for the sample stories (for testing; rerun without it to remove them).
 
 .NOTES
-  Runs in Windows PowerShell 5.1. After a run, commit the s/ folder and the five main pages.
+  Runs in Windows PowerShell 5.1. After a run, commit the s/ folder and the six main pages.
   The main pages use the shared media/share/default.jpg; share pages use their own card.jpg.
   Rendering a card needs Chrome or Edge (found from the registry and the usual install folders;
   -BrowserPath to choose one) and an internet connection for the Google Fonts.
   -StoriesFile, -OutFolder and -PagesFolder are for testing with copies outside the repo.
-  -PagesFolder is the site folder: the five main pages, and media/photos for the cards.
+  -PagesFolder is the site folder: the six main pages, and media/photos for the cards.
   Exit codes: 0 done, 1 stories.js could not be read, a story is invalid, a card failed its checks,
   or a page's preview-tag markers (or its <title> or meta description) are missing or broken,
   2 refused (a folder in the way was not made by this script). On any error nothing is written.
@@ -328,10 +328,10 @@ function New-SharePage($p) {
   return ($lines -join "`n")
 }
 
-# ---------- the site-wide preview tags in the five main pages ----------
+# ---------- the site-wide preview tags in the six main pages ----------
 # Only the lines between the two marker comments are replaced. Title and description come from the
 # page's own <title> and meta description, so the wording stays in one place.
-$MainPages = [ordered]@{ 'index.html' = ''; 'about.html' = 'about.html'; 'story.html' = 'story.html'; 'rights.html' = 'rights.html'; 'how.html' = 'how.html' }
+$MainPages = [ordered]@{ 'index.html' = ''; 'about.html' = 'about.html'; 'story.html' = 'story.html'; 'rights.html' = 'rights.html'; 'how.html' = 'how.html'; 'changed.html' = 'changed.html' }
 $StartMark = '<!-- preview tags: start'
 $EndMark = '<!-- preview tags: end -->'
 $SiteImageAlt = 'Stori blong Kaikai: stories of the people who feed our towns'

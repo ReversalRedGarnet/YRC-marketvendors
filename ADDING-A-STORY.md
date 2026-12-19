@@ -45,6 +45,7 @@ Only the short clip is published. `.gitignore` blocks the usual raw formats and 
 - [ ] Put the files in `media/photos/`, `media/audio/` and `media/captions/`.
 - [ ] In `js/stories.js`, copy the blank entry at the bottom, paste it above that comment and remove the comment marks.
 - [ ] Fill in every field. The comment at the top of the file explains each one. Leave `approved` as `""` for now.
+- [ ] `theme`: choose the theme the vendor's "changed" line fits best, from the theme list at the top of `js/stories.js` (for example `"rain"`), and write its id. If none fits, add a theme (see "Themes" in `README.md`). Check the line shows on `changed.html` under that theme.
 - [ ] `summary`: separate paragraphs with a blank line, written as `\n\n` inside the string.
 - [ ] If you started from a sample entry instead, delete its `sample: true`.
 

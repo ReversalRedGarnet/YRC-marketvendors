@@ -15,6 +15,7 @@
   --d1: #F5B062; --d2: #F6A5B5; --d3: #94D2C4; --d4: #D9A3E0;
   --d1-deep: #925209; --d2-deep: #AB3950; --d3-deep: #2E6C5E; --d4-deep: #9837A5;
   --pager: #F5B062;
+  --pb-cream: #F4EFE6;
 }
 [data-theme="light"] {
   --bg: #E7E0D3; --grain: rgba(14,14,14,0.035); --ink: #0E0E0E;
@@ -30,6 +31,7 @@
   --d1: #D2463A; --d2: #B83D73; --d3: #1E7F6C; --d4: #1E2F4A;
   --d1-deep: #8E2921; --d2-deep: #862C53; --d3-deep: #15574A; --d4-deep: #1E2F4A;
   --pager: #1E2F4A;
+  --pb-cream: #FFFFFF;
 }
 
 * { box-sizing: border-box; }
@@ -77,10 +79,10 @@ button { font: inherit; }
 .c1 { stroke: var(--d1); fill: var(--d1); } .c2 { stroke: var(--d2); fill: var(--d2); }
 .c3 { stroke: var(--d3); fill: var(--d3); } .c4 { stroke: var(--d4); fill: var(--d4); }
 /* doodles on light paper take the darker "-deep" version of their hue, which reaches 3:1 on that paper and on the ground they hang over;
-   doodles wholly on the ground keep the theme colours. Here: the coral hero and peach changed sheets of the light theme, and the
+   doodles wholly on the ground keep the theme colours. Here: the coral hero and peach changed sheets (the homepage's and the changed page's top sheet) of the light theme, and the
    notebook's bottom-left c2 and its basket (c3), which sit on or overlap the paper at every width (the notebook papers are light in both themes).
    More in the phone media queries. */
-[data-theme="light"] .hero > .doodle, [data-theme="light"] .changed > .doodle, [data-theme="light"] .team > .doodle { --d1: var(--d1-deep); --d2: var(--d2-deep); --d3: var(--d3-deep); --d4: var(--d4-deep); }
+[data-theme="light"] .hero > .doodle, [data-theme="light"] .changed > .doodle, [data-theme="light"] .pb-top > .doodle, [data-theme="light"] .team > .doodle { --d1: var(--d1-deep); --d2: var(--d2-deep); --d3: var(--d3-deep); --d4: var(--d4-deep); }
 .nb > .doodle.c2, .nb > .doodle.c3 { --d2: var(--d2-deep); --d3: var(--d3-deep); }
 .doodle:not(.filled) { fill: none; }
 /* the stories sheet's woven basket, 4px in from its inline left:-30px, so the rim's end stays on screen (the phone rule below moves it again) */
@@ -95,10 +97,12 @@ button { font: inherit; }
 .logo .torn { background: var(--logo-strip); padding: 4px 12px 8px; display: inline-block; transform: rotate(2deg); }
 /* logo on the left; the links and then the night/light button on the right (the button sits beside the <nav>, not in it) */
 .nav nav { display: flex; flex-wrap: wrap; gap: 2px; align-items: center; margin-left: auto; }
-.navl { position: relative; padding: 12px 14px; text-decoration: none; font-size: 19px; color: #0E0E0E; }
+/* --navx is each link's side padding: 14px, less on phones so the three links share one row from 360px */
+.nav { --navx: 14px; }
+.navl { position: relative; padding: 12px var(--navx); text-decoration: none; font-size: 19px; color: #0E0E0E; }
 .navl:hover { opacity: 0.65; }
 .navl[aria-current="page"] svg { display: block; }
-.navl svg { display: none; position: absolute; left: 10px; bottom: 4px; width: calc(100% - 20px); height: 10px; fill: none; stroke: #0E0E0E; stroke-width: 3.5; stroke-linecap: round; }
+.navl svg { display: none; position: absolute; left: calc(var(--navx) - 4px); bottom: 4px; width: calc(100% - 2 * var(--navx) + 8px); height: 10px; fill: none; stroke: #0E0E0E; stroke-width: 3.5; stroke-linecap: round; }
 .toggles { display: flex; gap: 6px; margin-left: 10px; align-items: center; }
 .mode { margin-left: 6px; width: 48px; height: 48px; border-radius: 50%; border: 2px solid #0E0E0E; background: transparent; cursor: pointer; display: flex; align-items: center; justify-content: center; }
 .mode svg { width: 22px; height: 22px; fill: none; stroke: #0E0E0E; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
@@ -191,17 +195,79 @@ html, body { overflow-x: hidden; }
 .changed > .paper > div { background: var(--changed); }
 .changed .inner { color: var(--changed-ink); padding: 64px; display: flex; flex-wrap: wrap; gap: 48px; align-items: center; }
 .changed .copy { flex: 1 1 380px; display: flex; flex-direction: column; gap: 20px; }
-.changed h2 { margin: 0; font-size: 64px; line-height: 0.98; }
-.changed h2 span { background: var(--cstrip-bg); color: var(--cstrip-fg); padding: 4px 18px 10px; display: inline-block; transform: rotate(-2deg); }
+/* like the changed page's h1: "What has" in the sheet's ink, only "changed?" on the torn strip, with room under it for the "g" */
+.changed h2 { margin: 0; font-size: 64px; line-height: 0.98; transform: rotate(-1.5deg); }
+.changed h2 .torn { display: inline-block; background: var(--cstrip-bg); color: var(--cstrip-fg); padding: 8px 20px calc(0.3em + 10px); }
 .changed p { margin: 0; font-size: 19px; color: var(--changed-body); max-width: 460px; }
+/* the link to the changed page: the hero's outline button, in this sheet's colours */
+.changed .btn-line { align-self: flex-start; border-color: var(--changed-ink); color: var(--changed-ink); }
 .notes { flex: 1 1 440px; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 22px; list-style: none; margin: 0; padding: 0; }
+.notes:has(> li:nth-child(4):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); } /* exactly four: two by two */
 .notes li { position: relative; color: #0E0E0E; padding: 26px 18px; min-height: 130px; font-family: 'Permanent Marker', cursive; font-size: 20px; line-height: 1.2; box-shadow: 0 12px 24px rgba(0,0,0,0.3); }
 .notes li .tape { top: -11px; left: 34%; width: 64px; height: 22px; }
-.notes li:nth-child(1) { background: #F28B82; transform: rotate(-2deg); }
-.notes li:nth-child(2) { background: #F4EFE6; transform: rotate(1.5deg); margin-top: 18px; }
-.notes li:nth-child(3) { background: #94D2C4; transform: rotate(-1deg); }
-.notes li:nth-child(4) { background: #F6A5B5; transform: rotate(2deg); margin-top: 18px; }
-.notes li:nth-child(5) { background: #D9A3E0; transform: rotate(-1.5deg); }
+.notes li:nth-child(5n+1) { background: #F28B82; transform: rotate(-2deg); }
+.notes li:nth-child(5n+2) { background: #F4EFE6; transform: rotate(1.5deg); margin-top: 18px; }
+.notes li:nth-child(5n+3) { background: #94D2C4; transform: rotate(-1deg); }
+.notes li:nth-child(5n+4) { background: #F6A5B5; transform: rotate(2deg); margin-top: 18px; }
+.notes li:nth-child(5n) { background: #D9A3E0; transform: rotate(-1.5deg); }
+
+/* ---------- changed page: a pinboard ----------
+   The top sheet is in the "changed" colours; the board under it is in the "stories" colours and holds one row per theme
+   (built by site.js): the title on a torn strip, then the notes pegged to a string, one string per line of notes.
+   The strips and notes are the same colours in both themes, except the cream notes (white on the light theme's cream board). */
+.pb-main { display: flex; flex-direction: column; gap: 52px; }
+.pb-top { transform: rotate(-0.7deg); margin: 0 40px 0 -8px; }
+.pb-top > .paper > div { background: var(--changed); }
+.pb-top .inner { color: var(--changed-ink); padding: 60px 64px 64px; display: flex; flex-wrap: wrap; gap: 24px 48px; align-items: center; }
+.pb-top h1 { margin: 0; font-size: clamp(46px, 6.2vw, 68px); line-height: 1; transform: rotate(-1.5deg); }
+.pb-top h1 .torn { display: inline-block; background: var(--cstrip-bg); color: var(--cstrip-fg); padding: 8px 20px calc(0.3em + 10px); }
+.pb-top p { margin: 0; flex: 1 1 280px; max-width: 400px; font-size: 18px; line-height: 1.55; color: var(--changed-body); }
+.pb-board { transform: rotate(0.4deg); margin: 0 -20px; }
+.pb-board > .paper > div { background: var(--stories); }
+.pb-board .inner { padding: 84px 72px 88px; color: var(--stories-ink); display: flex; flex-direction: column; gap: 66px; }
+/* the five strip colours, by the theme's place in the list */
+.pb-c1 { --tc: #F28B82; } .pb-c2 { --tc: #94D2C4; } .pb-c3 { --tc: #D9A3E0; } .pb-c4 { --tc: #F6A5B5; } .pb-c5 { --tc: #F5B062; }
+.pb-row { display: flex; flex-direction: column; gap: 40px; }
+.pb-title { display: inline-block; max-width: 100%; margin: 0; padding: 20px 22px 26px; background: var(--tc); color: #0E0E0E; font-size: 33px; line-height: 1.08;
+  overflow-wrap: break-word; hyphens: auto; transform: rotate(var(--ttilt)); }
+.pb-row:nth-child(4n+1) { --ttilt: -2deg; } .pb-row:nth-child(4n+2) { --ttilt: 1.5deg; } .pb-row:nth-child(4n+3) { --ttilt: -1.5deg; } .pb-row:nth-child(4n) { --ttilt: 2deg; }
+.pb-wrap { position: relative; }
+/* the strings sit under the notes; site.js sets each one's top to its line of notes */
+.pb-strings { position: absolute; inset: 0; pointer-events: none; }
+.pb-strings svg { position: absolute; left: -26px; width: calc(100% + 40px); height: 26px; fill: none; stroke: var(--stories-ink); stroke-opacity: 0.75; stroke-width: 2; }
+.pb-strings path { vector-effect: non-scaling-stroke; }
+.pb-notes { position: relative; list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: flex-start; gap: 44px 26px; }
+.pb-li { flex: 0 1 238px; min-width: 0; }
+.pb-note { position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 16px; min-height: 176px; margin-top: var(--drop);
+  padding: 30px 20px 16px; background: var(--tc); color: #0E0E0E; text-decoration: none; transform: rotate(var(--tilt)); box-shadow: 0 12px 24px rgba(0,0,0,0.28); }
+.pb-note.cream { background: var(--pb-cream); }
+/* the peg */
+.pb-note::before { content: ""; position: absolute; z-index: 1; top: -15px; left: 50%; width: 13px; height: 34px; margin-left: -6px;
+  background: #E3C58F; border: 1.5px solid #6B4A1E; border-radius: 3px; }
+.pb-li:nth-child(6n+1) { --tilt: -2deg; --drop: 0px; } .pb-li:nth-child(6n+2) { --tilt: 1.4deg; --drop: 14px; } .pb-li:nth-child(6n+3) { --tilt: -1.2deg; --drop: 4px; }
+.pb-li:nth-child(6n+4) { --tilt: 1.8deg; --drop: 10px; } .pb-li:nth-child(6n+5) { --tilt: -1.5deg; --drop: 2px; } .pb-li:nth-child(6n) { --tilt: 1.1deg; --drop: 12px; }
+.pb-said { font-size: 22px; line-height: 1.22; overflow-wrap: break-word; }
+/* the tiny polaroid, then the name and place; the two go one under the other only when the longest word won't fit beside the photo */
+.pb-who { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 15px; line-height: 1.25; }
+.pb-pic { flex: 0 0 34px; height: 40px; padding: 3px 3px 8px; background: #FFFFFF; box-shadow: 0 1px 3px rgba(0,0,0,0.25); display: flex; }
+.pb-ph { flex: 1; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+.pb-ph img { width: 100%; height: 100%; object-fit: cover; }
+.pb-initial { font-family: 'Knewave', cursive; font-size: 15px; line-height: 1; color: rgba(14,14,14,0.5); }
+.pb-id { flex: 1 0 0; max-width: 100%; overflow-wrap: break-word; }
+.pb-name { display: block; font-weight: 700; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.pb-note:hover .pb-name { text-decoration-thickness: 3px; }
+.pb-place { display: block; }
+/* wide screens: the title on the left, its notes on the right */
+@media (min-width: 1000px) {
+  .pb-row { flex-direction: row; align-items: flex-start; gap: 52px; }
+  .pb-head { flex: 0 0 232px; padding-top: 12px; } /* level with the first line of notes */
+  .pb-title { display: block; }
+  .pb-wrap { flex: 1 1 0; min-width: 0; padding-top: 12px; }
+}
+/* tablets: two notes to a line, sharing the full width (a single last note keeps the same width) */
+@media (min-width: 721px) and (max-width: 999px) {
+  .pb-li { flex: 0 0 calc((100% - 26px) / 2); }
+}
 
 /* ---------- footer ---------- */
 .foot { transform: rotate(0.6deg); margin: 0 -8px 0 120px; }
@@ -257,6 +323,8 @@ html, body { overflow-x: hidden; }
 .nav:has(~ .letter-main) > .doodle.c3 { right: 26% !important; }
 /* story pages, above the phone sizes: the nav's coconut sits nearer the right edge, off the notebook's tape */
 @media (min-width: 721px) { .nav:has(~ .nb-main) > .doodle.c3 { right: 9% !important; } }
+/* changed page, above the phone sizes: the nav's coconut moves left, off the top sheet's pink tape */
+@media (min-width: 721px) { .nav:has(~ .pb-main) > .doodle.c3 { right: 40% !important; } }
 
 /* ---------- how page: a clipboard, a polaroid and a sticky note, then the people on a hero-coloured sheet ----------
    The clipboard, its sheet, the polaroids and the sticky note are the same in both themes; the people's sheet uses the hero colours. */
@@ -572,19 +640,19 @@ html, body { overflow-x: hidden; }
 /* ---------- small screens ---------- */
 @media (max-width: 1200px) { .scene { transform: scale(calc(.86 * var(--drum-fit, 1))); } }
 @media (max-width: 980px) { .scene { transform: scale(calc(.66 * var(--drum-fit, 1))); } .stage { height: calc(400px * var(--drum-fit, 1)); } .spin { top: calc(182px * var(--drum-fit, 1) - 32px); } }
-/* the nav wraps below 840px (and stays wrapped after the phone padding kicks in at 720px).
+/* the nav wraps below 900px, where the logo, the three links and the button no longer fit one row (and stays wrapped after the phone padding kicks in at 720px).
    Once it wraps the logo sits at the top: give it equal room above and below, enough to clear the tape. */
-@media (max-width: 839px) {
+@media (max-width: 899px) {
   .nav .inner { padding-top: 32px; padding-bottom: 32px; }
   /* wrapped: the night/light button stays on the logo's row, and the links take the row below, lined up with the logo */
   .toggles { order: 1; margin-left: auto; }
   .mode { margin-left: 0; }
-  .nav nav { order: 2; flex: 1 0 100%; margin-left: -14px; }
+  .nav nav { order: 2; flex: 1 0 calc(100% + var(--navx)); margin-left: calc(-1 * var(--navx)); } /* its own row, lined up with the logo: the first link's padding hangs left */
 }
 /* narrow screens: the headings and text reach the corner doodles, so tuck those doodles into the sheet's corners
    (!important because their positions are inline styles in the HTML) */
 @media (max-width: 767px) {
-  .hero > .doodle.c1, .stories > .doodle.c2, .changed > .doodle.c2, .plain > .doodle:first-of-type, .team > .doodle { top: -24px !important; right: -10px !important; }
+  .hero > .doodle.c1, .stories > .doodle.c2, .changed > .doodle.c2, .pb-top > .doodle, .plain > .doodle:first-of-type, .team > .doodle { top: -24px !important; right: -10px !important; }
   /* tucked up, the stories basket reaches the light theme's coral hero: darker colour (see the doodle colours) */
   [data-theme="light"] .stories > .doodle.c2 { --d2: var(--d2-deep); }
   .plain > .doodle:last-of-type { bottom: -20px !important; right: 48px !important; }
@@ -596,6 +664,7 @@ html, body { overflow-x: hidden; }
   .wrap { padding: 0 16px 48px; gap: 48px; }
   .nav .inner { padding: 20px 18px; }
   .hero .inner, .stories .inner, .changed .inner, .plain .inner { padding: 44px 22px 52px; }
+  .changed .inner { padding-bottom: 82px; } /* the notes end above the two bottom-corner doodles */
   .hero .pics { height: 380px; }
   .pol-a { width: 180px; } .pol-b { width: 170px; right: 0; top: 110px; }
   .stories, .changed { margin: 0; }
@@ -611,6 +680,10 @@ html, body { overflow-x: hidden; }
   /* the logo and the night/light button share a row down to 360px (below that only the strip shows) */
   .nav .inner { column-gap: 8px; }
   .logo { font-size: min(28px, 6.9vw); }
+  /* the three links on one row from 360px: smaller text and side padding (at least 15px, and 44px tall to tap); at 320px they may wrap */
+  .nav { --navx: clamp(5px, 1.9vw, 14px); }
+  .nav nav { gap: 0; }
+  .navl { font-size: clamp(15px, 4.3vw, 19px); }
   /* the sheets reach the screen edges here: bring the doodles that hung off them back on screen
      (the pineapple goes into the gap above the footer: on the footer paper it is the same colour as the paper) */
   .foot > .doodle:first-of-type { left: 16% !important; top: -46px !important; }
@@ -660,6 +733,45 @@ html, body { overflow-x: hidden; }
   .person-pic { font-size: 40px; }
   .person-name { font-size: min(16px, 11.5cqi); margin-top: 10px; }
   .person-role { font-size: 14px; }
+}
+/* changed page on phones: two notes to a row, taped instead of pegged to a string; a single last note fills its row */
+@media (max-width: 720px) {
+  .pb-main { gap: 48px; padding-bottom: 18px; } /* room above the footer for its pineapple */
+  .pb-top, .pb-board { margin: 0; }
+  .pb-top .inner { padding: 44px 22px 52px; gap: 22px; }
+  /* shorter tapes, and the nav's two doodles in the gap between them */
+  .pb-top > .tape { width: 70px !important; height: 24px !important; } .pb-top > .t-cream { left: 20px !important; } .pb-top > .t-pink { right: 34px !important; }
+  .nav:has(~ .pb-main) > .doodle.c1 { left: 34% !important; } .nav:has(~ .pb-main) > .doodle.c3 { left: 48% !important; }
+  .pb-top h1 { font-size: min(46px, 13vw); }
+  .pb-top p { flex-basis: 100%; font-size: 17px; }
+  .pb-board .inner { padding: 52px 16px 56px; gap: 52px; }
+  .pb-board > .t-peach { left: 24px !important; } .pb-board > .t-mint { right: 20px !important; } /* the two tapes apart, near the corners */
+  .pb-row { gap: 30px; }
+  .pb-title { font-size: 28px; padding: 16px 18px 22px; }
+  .pb-strings { display: none; }
+  .pb-notes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px 14px; align-items: stretch; }
+  .pb-li { display: flex; }
+  .pb-li:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .pb-note { flex: 1; min-width: 0; min-height: 0; margin-top: 0; gap: 14px; padding: 26px 12px 14px; transform: rotate(calc(var(--tilt) * 0.6)); }
+  .pb-note::before { top: -11px; width: 56px; height: 22px; margin-left: -28px; border: 0; border-radius: 0; background: var(--tape-cream); transform: rotate(-3deg); }
+  .pb-note.cream::before { background: var(--tape-peach); }
+  .pb-said { font-size: 17px; }
+  .pb-who { gap: 6px 8px; font-size: 14px; }
+  /* the coconut frond comes in off the screen edge and drops below the board's corner, clear of the last note (on the ground, the footer is further down);
+     the basket stays in the bottom right corner */
+  .pb-board > .doodle.c3 { left: -8px !important; bottom: -12px !important; }
+  .pb-board > .doodle.c1 { right: 6px !important; bottom: 10px !important; }
+}
+@media (max-width: 360px) {
+  .pb-top .inner, .pb-board .inner { padding-left: 14px; padding-right: 14px; }
+  .pb-notes { column-gap: 10px; }
+  .pb-note { padding: 24px 10px 12px; }
+}
+/* the narrowest phones: the photo always sits above the name and place, so the notes match */
+@media (max-width: 340px) {
+  .pb-who { flex-direction: column; align-items: flex-start; }
+  .pb-pic { flex: none; width: 34px; }
+  .pb-id { flex: none; }
 }
 /* the smallest phones: thinner margins, so the two polaroids per row are wide enough for the names to stay readable */
 @media (max-width: 360px) {
