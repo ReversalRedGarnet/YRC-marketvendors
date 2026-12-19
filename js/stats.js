@@ -1,4 +1,4 @@
-/* Visit and audio-play counts with GoatCounter (cookieless). Loads last, after stories.js and site.js.
+/* Visit, audio-play and copy-link counts with GoatCounter (cookieless). Loads last, after stories.js and site.js.
    Only story ids are ever sent: never names, quotes or other story text.
    Nothing loads and nothing is sent when the page is opened from a folder (file:), on localhost or on a private network.
    If count.js is blocked or unreachable, nothing happens and the site works as before. */
@@ -7,8 +7,9 @@
   var ENDPOINT = "https://" + SITE_CODE + ".goatcounter.com/count";
   var SCRIPT = "https://gc.zgo.at/count.js";
 
-  /* site.js calls msStats.play(id) when a clip actually starts; it stays a no-op when not counting */
-  var stats = window.msStats = { play: function () {} };
+  /* site.js calls msStats.play(id) when a clip actually starts, and msStats.copy(id) after "Copy link" copies;
+     both stay no-ops when not counting */
+  var stats = window.msStats = { play: function () {}, copy: function () {} };
 
   function isLocal() {
     if (location.protocol !== "http:" && location.protocol !== "https:") return true;   // file: and anything else
@@ -49,11 +50,16 @@
     })();
   }
 
-  var counted = {};
+  var counted = {}, copiedIds = {};
   stats.play = function (id) {
     if (!known(id) || counted[id]) return;   // once per story per page load
     counted[id] = true;
     send({ path: "play/" + id, title: id, event: true });
+  };
+  stats.copy = function (id) {
+    if (!known(id) || copiedIds[id]) return;   // once per story per page load
+    copiedIds[id] = true;
+    send({ path: "copy/" + id, title: id, event: true });
   };
 
   var s = document.createElement("script");

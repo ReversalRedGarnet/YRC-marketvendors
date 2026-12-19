@@ -61,6 +61,7 @@ Only the short clip is published. `.gitignore` blocks the usual raw formats and 
 
 - [ ] Every field is filled in, `approved` is set, there is no `sample: true` and no `[bracketed]` placeholder left.
 - [ ] Run `powershell -ExecutionPolicy Bypass -File scripts\build-share-pages.ps1` to make the story's share page, `s/{id}/index.html` (the link to post on social media). Commit the `s/` folder with the story.
+- [ ] The story page's "Copy link" button gives the `s/{id}/` address, so that link shows "Page not found" until the `s/` folder is pushed.
 - [ ] `git status` shows only the change to `js/stories.js`, this story's files in `media/` and its folder in `s/`.
 - [ ] Commit and push. The live site updates a minute or two later.
 

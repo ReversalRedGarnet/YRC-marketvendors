@@ -330,6 +330,16 @@ html, body { overflow-x: hidden; }
 .tr-line.on .tr-time { color: #0E0E0E; }
 .tr-note { margin: 16px 0 0; font-size: 15px; line-height: 1.5; color: #5A544B; }
 .nb-4 .a-hint, .nb-4 .tr-time, .nb-4 .tr-note { color: #4F493F; } /* darker on kraft, for 4.5:1 contrast */
+/* copy link, above the credit: quieter than the transcript button. The message sits beside it and never moves it;
+   the field under it shows only when the clipboard is refused (16px, so iPhones don't zoom in) */
+.share-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.copy-link { flex: 0 0 auto; min-height: 44px; border: 2px solid #0E0E0E; padding: 8px 16px; background: transparent; color: #0E0E0E;
+  font-size: 18px; line-height: 1.2; cursor: pointer; transform: rotate(1deg); }
+.copy-link:hover { background: #0E0E0E; color: var(--accent); }
+.share-msg { font-size: 16px; font-weight: 700; line-height: 1.3; color: #0E0E0E; }
+.share-field { display: block; box-sizing: border-box; width: 100%; max-width: 620px; margin-top: 12px; padding: 8px 10px; border: 2px solid #0E0E0E;
+  border-radius: 0; background: #FFFFFF; color: #0E0E0E; font-family: 'DM Sans', system-ui, sans-serif; font-size: 16px; line-height: 1.3; }
+.share-field[hidden] { display: none; }
 .lplay { flex: 0 0 56px; width: 56px; height: 56px; border-radius: 50%; border: 0; background: #0E0E0E; color: var(--accent); cursor: pointer;
   display: flex; align-items: center; justify-content: center; }
 .lplay svg { width: 22px; height: 22px; }
@@ -371,6 +381,7 @@ html, body { overflow-x: hidden; }
 .nb-4 .nb-home { color: #3A2D22; } /* the "From" line in the kraft ink: the red from-line colour is only 3.5:1 on kraft */
 .nb-4 .nb-audio, .nb-4 .nb-summary { margin-left: auto; margin-right: auto; }
 .nb-4 .nb-audio { width: 100%; }
+.nb-4 .nb-share { width: 100%; max-width: 620px; margin-left: auto; margin-right: auto; } /* lined up with the summary column, not centred */
 .nb-4 .note-changed { background: #94D2C4; transform: rotate(-4deg); }
 .nb-4 .note-grows { background: #F6A5B5; transform: rotate(3deg); }
 
@@ -405,7 +416,7 @@ html, body { overflow-x: hidden; }
   .nb-4 .nb-pol { flex: 0 1 320px; }
   .nb-4 .note-grows { flex: 0 1 230px; margin-top: 210px; }
 }
-/* narrower screens: one column, in the order photo, name, quote, audio, the two notes side by side, summary, credit.
+/* narrower screens: one column, in the order photo, name, quote, audio, the two notes side by side, summary, copy link, credit.
    The layout wrappers drop out (display: contents) so every piece can take its place in that order. */
 @media (max-width: 999px) {
   .nb { transform: rotate(calc(var(--tilt) * 0.6)); }
@@ -413,7 +424,7 @@ html, body { overflow-x: hidden; }
   .nb .l-wrap { display: contents; }
   .nb-inner > *, .nb .l-wrap > * { flex: 0 0 100%; min-width: 0; }
   .nb .p-photo { order: 1; } .nb .p-head { order: 2; } .nb .p-quote { order: 3; } .nb .p-listen { order: 4; }
-  .nb .p-grows { order: 5; } .nb .p-changed { order: 6; } .nb .p-summary { order: 7; } .nb .p-credit { order: 8; }
+  .nb .p-grows { order: 5; } .nb .p-changed { order: 6; } .nb .p-summary { order: 7; } .nb .p-share { order: 8; } .nb .p-credit { order: 9; }
   .nb .nb-note { flex: 1 1 0; }
   .nb .nb-audio { max-width: none; }
   .nb h1 { --h1: calc(44px + 5.2vw); }

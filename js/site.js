@@ -282,13 +282,21 @@
       if (s.photoBy) credit.push("Portrait by " + esc(s.photoBy) + ".");
       var foot = '<p class="nb-credit p-credit">' + credit.join(" ") + (s.sample ? ' <span class="sample-flag">SAMPLE STORY</span>' : "") + "</p>";
 
+      /* "Copy link": the story's share page, s/{id}/ (samples have none, so story.html?id={id}), as a full address built from
+         wherever the site is served. Not shown when the page is opened from a folder (file:), where there is no address to share. */
+      var shareUrl = location.protocol === "file:" ? "" :
+        new URL(s.sample ? "story.html?id=" + encodeURIComponent(s.id) : "s/" + encodeURIComponent(s.id) + "/", location.href).href;
+      var share = !shareUrl ? "" : '<div class="nb-share p-share">' +
+        '<div class="share-row"><button type="button" class="copy-link marker">Copy link</button><span class="share-msg" role="status"></span></div>' +
+        '<input class="share-field" type="text" readonly aria-label="Link to ' + name + '’s story" hidden></div>';
+
       /* each layout arranges the same pieces; the wrappers ("l-") flatten into one column on smaller screens */
       sheet.innerHTML = {
         1: '<div class="l-wrap l-cols"><div class="l-wrap l-main">' + head + quote + listen + summary + '</div><div class="l-wrap l-side">' + photo + grows + changed + "</div></div>",
         2: photo + '<div class="l-wrap l-row">' + head + grows + "</div>" + quote + listen + '<div class="l-wrap l-row2">' + summary + changed + "</div>",
         3: '<div class="l-wrap l-top">' + photo + '<div class="l-wrap l-right">' + head + listen + grows + "</div></div>" + quote + '<div class="l-wrap l-row2">' + changed + summary + "</div>",
         4: '<div class="l-wrap l-top">' + changed + photo + grows + "</div>" + head + quote + listen + summary
-      }[L] + foot;
+      }[L] + share + foot;
 
       /* the name and the "From" line: the longest unbroken piece of each (a word, or a part up to its hyphen) as --fw, in em of its font.
          The CSS keeps that piece inside the room the layout gives it (see .nb h1). Measured again once the fonts are in. */
@@ -333,6 +341,46 @@
         trBtn.textContent = open ? "Hide the transcript" : "Read the full transcript";
         sheet.querySelector("#transcript").hidden = !open;
       });
+
+      /* copy link: the clipboard API, or, where that is missing or refused (some in-app browsers), a readonly field and
+         execCommand("copy"); if that fails too, the field stays showing with the address selected for the reader to copy */
+      var copyBtn = sheet.querySelector(".copy-link");
+      if (copyBtn) {
+        var shareMsg = sheet.querySelector(".share-msg"), shareField = sheet.querySelector(".share-field"), msgTimer = null;
+        var say = function (text, brief) {
+          clearTimeout(msgTimer);
+          shareMsg.textContent = "";
+          /* cleared first, so a second "Link copied" is announced again */
+          msgTimer = setTimeout(function () {
+            shareMsg.textContent = text;
+            if (brief) msgTimer = setTimeout(function () { shareMsg.textContent = ""; }, 3000);
+          }, 60);
+        };
+        var copied = function () {
+          shareField.hidden = true;
+          say("Link copied", true);
+          copyBtn.focus();
+          if (window.msStats && window.msStats.copy) window.msStats.copy(s.id);
+        };
+        var selectField = function () {
+          shareField.focus();
+          shareField.select();
+          try { shareField.setSelectionRange(0, shareField.value.length); } catch (e) {}
+        };
+        var fallback = function () {
+          shareField.value = shareUrl;
+          shareField.hidden = false;
+          selectField();
+          var ok = false;
+          try { ok = document.execCommand("copy"); } catch (e) {}
+          if (ok) copied();
+          else { say("Copy this link:"); selectField(); }
+        };
+        copyBtn.addEventListener("click", function () {
+          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(shareUrl).then(copied, fallback);
+          else fallback();
+        });
+      }
 
       /* the player: play/pause, time and waveform for the selected clip; captions and transcript follow the original */
       if (hasAudio) {
