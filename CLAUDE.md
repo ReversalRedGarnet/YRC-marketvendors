@@ -63,7 +63,7 @@ s/{id}/index.html generated share pages: preview tags for social media, then a r
 scripts/prepare-media.ps1  strips metadata from and compresses photos/audio from an originals folder outside the repo into media/ (dry run unless -Apply)
 scripts/build-share-pages.ps1  writes s/{id}/ from js/stories.js (skips samples unless -IncludeSamples) and removes its own stale folders; it also writes the site-wide preview tags between the "preview tags" markers in the three main pages' <head>; the site address is -SiteUrl at the top. It also draws each share page's card.jpg from scripts/share-card.html in headless Chrome or Edge, only when the story, its photo or the template changed, and warns about quotes set below 32px.
 scripts/share-card.html  the 1200x630 story card template (not part of the site); open it as share-card.html?id=rose&guide to design
-favicon.svg
+favicon.svg       woven market basket, peach and cream on navy; browser tab icon. It carries a Content Credentials (C2PA) tag in its <metadata>, which is expected: keep it
 README.md         how to add/remove stories, prepare media and publish
 ADDING-A-STORY.md step-by-step checklist for adding a story, from consent to commit
 ```
