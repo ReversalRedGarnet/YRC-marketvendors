@@ -97,7 +97,8 @@ button { font: inherit; }
 .toggles { display: flex; gap: 6px; margin-left: 10px; align-items: center; }
 .mode { margin-left: 6px; width: 48px; height: 48px; border-radius: 50%; border: 2px solid #0E0E0E; background: transparent; cursor: pointer; display: flex; align-items: center; justify-content: center; }
 .mode svg { width: 22px; height: 22px; fill: none; stroke: #0E0E0E; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-[data-theme="night"] .moon, [data-theme="light"] .sun { display: none; }
+/* the icon shows the mode that is on now (moon at night, sun in light); the aria-label says what a press does */
+[data-theme="night"] .sun, [data-theme="light"] .moon { display: none; }
 
 /* ---------- hero ---------- */
 .hero { transform: rotate(-1deg); margin-top: 8px; }
@@ -132,7 +133,8 @@ button { font: inherit; }
 
 /* --drum-fit (set by site.js) is below 1 only with more than 12 stories: it scales the drum, the stage height and the spin buttons' height
    in every size below, so a bigger drum keeps the footprint of 12 */
-.stage { position: relative; width: 100%; height: calc(560px * var(--drum-fit, 1)); }
+.stage { position: relative; width: 100%; height: calc(560px * var(--drum-fit, 1));
+  touch-action: pan-y pinch-zoom; } /* vertical scrolling stays with the browser; a sideways swipe reaches site.js (otherwise the browser takes it and cancels the pointer) */
 html, body { overflow-x: hidden; }
 .stage .scene { pointer-events: none; } .stage .wcard { pointer-events: auto; }
 .scene { position: absolute; left: 50%; top: 0; width: 1100px; height: 560px; margin-left: -550px; perspective: 2600px; perspective-origin: 50% 40%;

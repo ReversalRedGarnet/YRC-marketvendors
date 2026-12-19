@@ -138,10 +138,11 @@
 
     function render(pop) {
       var act = activeIndex();
-      rotor.style.transform = "rotateY(" + step * a + "deg)";
+      /* card i sits at +i steps round the drum, so the next story in the list is on the right of the front one */
+      rotor.style.transform = "rotateY(" + -step * a + "deg)";
       cards.forEach(function (c, i) {
         var on = i === act;
-        c.style.transform = "rotateY(" + -i * a + "deg) translateZ(" + Math.round(R + 6) + "px) rotateZ(" + (i % 2 ? 2.2 : -1.8) + "deg) scale(" + (on ? 1.07 : 0.96) + ")";
+        c.style.transform = "rotateY(" + i * a + "deg) translateZ(" + Math.round(R + 6) + "px) rotateZ(" + (i % 2 ? 2.2 : -1.8) + "deg) scale(" + (on ? 1.07 : 0.96) + ")";
         c.style.filter = on ? "none" : "brightness(0.78) saturate(0.85)";
         if (on) c.setAttribute("aria-current", "true"); else c.removeAttribute("aria-current");
       });
@@ -173,13 +174,15 @@
       if (e.key === "ArrowRight") { e.preventDefault(); spin(1); }
       if (e.key === "ArrowLeft") { e.preventDefault(); spin(-1); }
     });
-    /* swipe on phones */
+    /* swipe on phones: the drum follows the finger, so a swipe left brings in the story on the right, and a swipe right the one on the left */
     var x0 = null;
     stage.addEventListener("pointerdown", function (e) { if (e.pointerType !== "mouse") x0 = e.clientX; });
+    /* the browser took the gesture (an up-down scroll): forget it, so a later pointerup isn't read as a swipe */
+    stage.addEventListener("pointercancel", function () { x0 = null; });
     stage.addEventListener("pointerup", function (e) {
       if (x0 === null) return;
       var dx = e.clientX - x0; x0 = null;
-      if (Math.abs(dx) > 40) spin(dx > 0 ? 1 : -1);
+      if (Math.abs(dx) > 40) spin(dx < 0 ? 1 : -1);
     });
     render(false);
   }
