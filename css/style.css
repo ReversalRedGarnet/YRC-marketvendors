@@ -16,6 +16,7 @@
   --d1-deep: #925209; --d2-deep: #AB3950; --d3-deep: #2E6C5E; --d4-deep: #9837A5;
   --pager: #F5B062;
   --pb-cream: #F4EFE6;
+  --tape-beige: rgba(217,196,160,0.85); --tape-brown: rgba(164,122,78,0.85); --tape-brown-deep: rgba(140,100,60,0.85); --tape-cream: rgba(244,239,230,0.85); --tape-off: transparent;
 }
 [data-theme="light"] {
   --bg: #E7E0D3; --grain: rgba(14,14,14,0.035); --ink: #0E0E0E;
@@ -32,6 +33,7 @@
   --d1-deep: #8E2921; --d2-deep: #862C53; --d3-deep: #15574A; --d4-deep: #1E2F4A;
   --pager: #1E2F4A;
   --pb-cream: #FFFFFF;
+  --tape-beige: rgba(200,173,132,0.85); /* a little darker on the light ground, still beige */
 }
 
 * { box-sizing: border-box; }
@@ -57,12 +59,94 @@ button { font: inherit; }
 /* torn edges */
 .torn { clip-path: polygon(0 8%,4% 0,9% 6%,15% 1%,22% 7%,30% 0,37% 5%,45% 1%,52% 8%,60% 2%,68% 7%,75% 0,83% 6%,90% 1%,96% 7%,100% 3%,99% 92%,95% 100%,88% 94%,80% 100%,72% 93%,64% 99%,56% 92%,48% 100%,40% 94%,32% 100%,24% 93%,16% 99%,8% 92%,2% 100%); }
 .page-clip { clip-path: polygon(0 1.2%,6% 0,13% 1%,21% 0.2%,30% 1.1%,39% 0,48% 0.9%,57% 0.1%,66% 1%,75% 0,84% 0.9%,92% 0.2%,100% 1%,99.4% 50%,100% 99%,93% 100%,85% 99.1%,76% 100%,67% 99.2%,58% 100%,49% 99%,40% 100%,31% 99.1%,22% 100%,13% 99.2%,5% 100%,0 99%,0.6% 50%); }
-.tape { position: absolute; height: 30px; width: 110px; z-index: 2; pointer-events: none; }
-/* the tape colours, the same in both themes (the variables are for pieces that pick a colour by position, like the how page's people) */
-:root { --tape-mint: rgba(148,210,196,0.85); --tape-peach: rgba(245,176,98,0.85); --tape-pink: rgba(246,165,181,0.85); --tape-lilac: rgba(217,163,224,0.85); --tape-cream: rgba(244,239,230,0.85); }
-.t-mint { background: var(--tape-mint); } .t-peach { background: var(--tape-peach); }
-.t-pink { background: var(--tape-pink); } .t-lilac { background: var(--tape-lilac); }
-.t-cream { background: var(--tape-cream); }
+/* tape: the shade comes from the place it is stuck (the "tape on each surface" block below), never from the tape itself.
+   A tape takes that place's --ta, or its --tb with .t-b (the second tape of a pair, for variety). */
+.tape { position: absolute; height: 30px; width: 110px; z-index: 2; pointer-events: none; background: var(--ta); }
+.tape.t-b { background: var(--tb); }
+
+/* ---------- tape on each surface ----------
+   Tape is only ever beige, brown, deep brown or cream (--tape-beige, --tape-brown, --tape-brown-deep, --tape-cream in the theme
+   blocks above), and it must show against everything under it: at least 1.8:1, checked by scripts/check-tape-contrast.ps1,
+   which reads this block. Where both browns pass, take brown; deep brown only where brown fails.
+   Each place is an "@tape" comment, naming the surfaces under its tape (theme variables or #colours; tape that hangs over an
+   edge lists both sides), then its rules: --ta and --tb, each var(--tape-beige), var(--tape-brown), var(--tape-brown-deep),
+   var(--tape-cream), or var(--tape-off) where no shade passes (the tape stays in place, undrawn). The first rule holds in both themes; a
+   [data-theme="light"] rule overrides it in the light one. New tape goes in a place listed here, or gets its own entry. */
+/* @tape nav: --hdr --bg */
+.nav { --ta: var(--tape-brown-deep); --tb: var(--tape-brown-deep); }
+[data-theme="light"] .nav { --ta: var(--tape-brown); --tb: var(--tape-brown); }
+/* @tape hero sheet: --hero --bg */
+.hero { --ta: var(--tape-beige); --tb: var(--tape-beige); }
+[data-theme="light"] .hero { --ta: var(--tape-brown-deep); --tb: var(--tape-brown-deep); }
+/* @tape hero polaroids: #F4EFE6 --hero */
+.polaroid { --ta: var(--tape-brown); --tb: var(--tape-brown); }
+[data-theme="light"] .polaroid { --ta: var(--tape-brown-deep); --tb: var(--tape-brown-deep); }
+/* @tape stories sheet: --stories --bg */
+.stories { --ta: var(--tape-beige); --tb: var(--tape-beige); }
+[data-theme="light"] .stories { --ta: var(--tape-brown); --tb: var(--tape-brown); }
+/* @tape carousel cards: #F4EFE6 --drum-a --drum-b */
+.wcard { --ta: var(--tape-brown); --tb: var(--tape-brown); }
+/* @tape focus card: #FFFFFF --stories */
+.focus { --ta: var(--tape-brown); --tb: var(--tape-brown); }
+/* @tape changed sheet: --changed --bg */
+.changed { --ta: var(--tape-cream); --tb: var(--tape-beige); }
+[data-theme="light"] .changed { --ta: var(--tape-brown); --tb: var(--tape-brown); }
+/* @tape homepage note, coral: #F28B82 --changed */
+.notes li:nth-child(5n+1) { --ta: var(--tape-cream); --tb: var(--tape-cream); }
+[data-theme="light"] .notes li:nth-child(5n+1) { --ta: var(--tape-brown-deep); --tb: var(--tape-brown-deep); }
+/* @tape homepage note, cream: #F4EFE6 --changed */
+.notes li:nth-child(5n+2) { --ta: var(--tape-brown); --tb: var(--tape-brown); }
+/* @tape homepage note, mint: #94D2C4 --changed */
+.notes li:nth-child(5n+3) { --ta: var(--tape-brown); --tb: var(--tape-brown); }
+/* @tape homepage note, pink: #F6A5B5 --changed */
+.notes li:nth-child(5n+4) { --ta: var(--tape-brown-deep); --tb: var(--tape-brown-deep); }
+/* @tape homepage note, lilac: #D9A3E0 --changed */
+.notes li:nth-child(5n) { --ta: var(--tape-brown-deep); --tb: var(--tape-brown-deep); }
+/* @tape changed page, top sheet: --changed --bg */
+.pb-top { --ta: var(--tape-cream); --tb: var(--tape-beige); }
+[data-theme="light"] .pb-top { --ta: var(--tape-brown); --tb: var(--tape-brown); }
+/* @tape changed page, board: --stories --bg */
+.pb-board { --ta: var(--tape-brown); --tb: var(--tape-beige); }
+[data-theme="light"] .pb-board { --ta: var(--tape-brown); --tb: var(--tape-brown); }
+/* @tape changed page note on phones, coral: #F28B82 --stories */
+.pb-c1 { --ta: var(--tape-cream); --tb: var(--tape-cream); }
+[data-theme="light"] .pb-c1 { --ta: var(--tape-brown-deep); --tb: var(--tape-brown-deep); }
+/* @tape changed page note on phones, mint: #94D2C4 --stories */
+.pb-c2 { --ta: var(--tape-brown); --tb: var(--tape-brown); }
+/* @tape changed page note on phones, lilac: #D9A3E0 --stories */
+.pb-c3 { --ta: var(--tape-brown-deep); --tb: var(--tape-brown-deep); }
+/* @tape changed page note on phones, pink: #F6A5B5 --stories */
+.pb-c4 { --ta: var(--tape-brown-deep); --tb: var(--tape-brown-deep); }
+/* @tape changed page note on phones, peach: #F5B062 --stories */
+.pb-c5 { --ta: var(--tape-brown); --tb: var(--tape-brown); }
+/* @tape changed page note on phones, cream: --pb-cream --stories */
+.pb-note.cream { --ta: var(--tape-brown); --tb: var(--tape-brown); }
+/* @tape 404 sheet: --stories --bg */
+.plain { --ta: var(--tape-beige); --tb: var(--tape-beige); }
+[data-theme="light"] .plain { --ta: var(--tape-brown); --tb: var(--tape-brown); }
+/* @tape rights letter: #FFFDF8 --bg */
+.letter { --ta: var(--tape-brown); --tb: var(--tape-brown); }
+/* @tape how page polaroid: #FFFFFF --bg */
+.how-photo { --ta: var(--tape-brown); --tb: var(--tape-brown); }
+/* @tape how page sticky note: #F5B062 --bg */
+.sticky { --ta: var(--tape-brown); --tb: var(--tape-brown); }
+/* @tape team sheet: --hero --bg */
+.team { --ta: var(--tape-brown); --tb: var(--tape-brown); }
+[data-theme="light"] .team { --ta: var(--tape-brown-deep); --tb: var(--tape-brown-deep); }
+/* @tape team polaroids: #FFFFFF --hero */
+.person { --ta: var(--tape-brown); --tb: var(--tape-brown); }
+[data-theme="light"] .person { --ta: var(--tape-brown-deep); --tb: var(--tape-brown-deep); }
+/* @tape notebook sheet, all papers: #F4EFE6 #D3ECE5 #F9DCE3 #DCC29C --bg */
+.nb { --ta: var(--tape-brown); --tb: var(--tape-brown); }
+/* @tape notebook polaroid, all papers: #FFFFFF #F4EFE6 #D3ECE5 #F9DCE3 #DCC29C */
+.nb-pol { --ta: var(--tape-brown); --tb: var(--tape-brown); }
+/* @tape notebook notes (cream, mint, peach), all papers: #F4EFE6 #94D2C4 #F5B062 #D3ECE5 #F9DCE3 #DCC29C */
+.nb-note { --ta: var(--tape-brown); --tb: var(--tape-brown); }
+/* @tape notebook notes, pink (layouts 1 and 4): #F6A5B5 #F4EFE6 #DCC29C */
+.nb-1 .note-grows, .nb-4 .note-grows { --ta: var(--tape-brown-deep); --tb: var(--tape-brown-deep); }
+/* @tape pager polaroids: #F4EFE6 --bg */
+.pg-pol { --ta: var(--tape-brown); --tb: var(--tape-brown); }
+/* ---------- end of tape on each surface ---------- */
 
 /* a section that sits on its own cut-out sheet */
 .sheet { position: relative; --sheet-shadow: 0 30px 70px var(--shadow); }
@@ -392,9 +476,9 @@ html, body { overflow-x: hidden; }
 .letter { transform: rotate(-0.6deg); }
 .letter > .paper > div { background: #FFFDF8; }
 .letter > .tape { width: 120px; }
-.letter > .t-mint { top: -8px; left: -34px; transform: rotate(-38deg); }
-.letter > .t-pink { top: -8px; right: -34px; transform: rotate(38deg); }
-.letter > .t-peach { bottom: -6px; left: -34px; transform: rotate(38deg); }
+.letter > .tl { top: -8px; left: -34px; transform: rotate(-38deg); }
+.letter > .tr { top: -8px; right: -34px; transform: rotate(38deg); }
+.letter > .bl { bottom: -6px; left: -34px; transform: rotate(38deg); }
 .letter .inner { padding: 76px 84px 190px; color: #0E0E0E; display: flex; flex-direction: column; gap: 18px; font-size: 18px; line-height: 1.7; }
 .letter h1 { margin: 0 0 10px; font-size: clamp(38px, 9vw, 68px); line-height: 1; }
 .letter h2 { margin: 20px 0 0; font-size: 31px; line-height: 1.15; color: #1E2F4A; }
@@ -409,13 +493,13 @@ html, body { overflow-x: hidden; }
 .stamp { position: absolute; top: 24px; right: 24px; width: 92px; height: 108px; background: #F4EFE6; border: 3px dashed #94D2C4; outline: 4px solid #F4EFE6;
   display: flex; align-items: center; justify-content: center; }
 .stamp .doodle { position: static; width: 72px; height: 72px; --d1: var(--d1-deep); }
-/* the nav's coconut moves left on this page, off the letter's pink tape */
+/* the nav's coconut moves left on this page, off the letter's top right tape */
 .nav:has(~ .letter-main) > .doodle.c3 { right: 26% !important; }
 /* story pages, above the phone sizes: the nav's coconut sits nearer the right edge, off the notebook's tape */
 @media (min-width: 721px) { .nav:has(~ .nb-main) > .doodle.c3 { right: 9% !important; } }
-/* changed page, above the phone sizes: the nav's coconut moves left, off the top sheet's pink tape */
+/* changed page, above the phone sizes: the nav's coconut moves left, off the top sheet's right tape */
 @media (min-width: 721px) { .nav:has(~ .pb-main) > .doodle.c3 { right: 40% !important; } }
-/* 404 page, while the nav is wrapped above the phone sizes: the nav's seedling moves right, off the sheet's mint tape */
+/* 404 page, while the nav is wrapped above the phone sizes: the nav's seedling moves right, off the sheet's tape */
 @media (min-width: 721px) and (max-width: 899px) { .nav:has(~ main > .plain) > .doodle.c1 { left: 30% !important; } }
 
 /* ---------- how page: a clipboard, a polaroid and a sticky note, then the people on a hero-coloured sheet ----------
@@ -464,10 +548,10 @@ html, body { overflow-x: hidden; }
 /* the name shrinks with its polaroid (cqi), so a long word like "[PHOTOGRAPHER" still fits on phones; breaking anywhere is the last resort */
 .person-name { margin: 12px 0 2px; font-size: min(18px, 10.5cqi); line-height: 1.2; overflow-wrap: anywhere; }
 .person-role { font-size: 15px; line-height: 1.35; color: #3A342C; }
-.person:nth-child(4n+1) { --tilt: -2.5deg; --tape: var(--tape-peach); --tape-tilt: -5deg; --tint: #C9D8F0; }
-.person:nth-child(4n+2) { --tilt: 2deg; --tape: var(--tape-mint); --tape-tilt: 4deg; --tint: #F8C3BE; }
-.person:nth-child(4n+3) { --tilt: -1.5deg; --tape: var(--tape-pink); --tape-tilt: -3deg; --tint: #BFE3DA; }
-.person:nth-child(4n) { --tilt: 2.5deg; --tape: var(--tape-lilac); --tape-tilt: 6deg; --tint: #E6C7EB; }
+.person:nth-child(4n+1) { --tilt: -2.5deg; --tape: var(--ta); --tape-tilt: -5deg; --tint: #C9D8F0; }
+.person:nth-child(4n+2) { --tilt: 2deg; --tape: var(--tb); --tape-tilt: 4deg; --tint: #F8C3BE; }
+.person:nth-child(4n+3) { --tilt: -1.5deg; --tape: var(--tb); --tape-tilt: -3deg; --tint: #BFE3DA; }
+.person:nth-child(4n) { --tilt: 2.5deg; --tape: var(--ta); --tape-tilt: 6deg; --tint: #E6C7EB; }
 /* below 1100px the clipboard takes the full width and the polaroid and sticky note sit side by side under it */
 @media (max-width: 1099px) {
   .how-side { flex: 1 1 100%; flex-direction: row; flex-wrap: wrap; align-items: flex-start; gap: 56px 52px; padding-top: 0; }
@@ -798,7 +882,7 @@ html, body { overflow-x: hidden; }
 @media (max-width: 720px) {
   .letter-main { padding-bottom: 18px; } /* room above the footer for its pineapple */
   .letter > .tape { width: 90px; height: 26px; }
-  .letter > .t-mint { top: -10px; left: -10px; } .letter > .t-pink { top: -10px; right: -10px; } .letter > .t-peach { bottom: -8px; left: -10px; }
+  .letter > .tl { top: -10px; left: -10px; } .letter > .tr { top: -10px; right: -10px; } .letter > .bl { bottom: -8px; left: -10px; }
   .letter .inner { padding: 48px 22px 52px; font-size: 17px; }
   .letter h2 { font-size: 26px; }
   .envelope { position: relative; right: auto; bottom: auto; width: auto; margin: 20px 6px 0; transform: rotate(1.5deg); padding: 22px 20px; font-size: 17px; }
@@ -839,12 +923,12 @@ html, body { overflow-x: hidden; }
   .pb-top, .pb-board { margin: 0; }
   .pb-top .inner { padding: 44px 22px 52px; gap: 22px; }
   /* shorter tapes, and the nav's two doodles in the gap between them */
-  .pb-top > .tape { width: 70px !important; height: 24px !important; } .pb-top > .t-cream { left: 20px !important; } .pb-top > .t-pink { right: 34px !important; }
+  .pb-top > .tape { width: 70px !important; height: 24px !important; } .pb-top > .tl { left: 20px !important; } .pb-top > .tr { right: 34px !important; }
   .nav:has(~ .pb-main) > .doodle.c1 { left: 34% !important; } .nav:has(~ .pb-main) > .doodle.c3 { left: 48% !important; }
   .pb-top h1 { font-size: min(46px, 13vw); }
   .pb-top p { flex-basis: 100%; font-size: 17px; }
   .pb-board .inner { padding: 52px 16px 56px; gap: 52px; }
-  .pb-board > .t-peach { left: 24px !important; } .pb-board > .t-mint { right: 20px !important; } /* the two tapes apart, near the corners */
+  .pb-board > .tl { left: 24px !important; } .pb-board > .tr { right: 20px !important; } /* the two tapes apart, near the corners */
   .pb-row { gap: 30px; }
   .pb-title { font-size: 28px; padding: 16px 18px 22px; }
   .pb-strings { display: none; }
@@ -852,8 +936,7 @@ html, body { overflow-x: hidden; }
   .pb-li { display: flex; }
   .pb-li:last-child:nth-child(odd) { grid-column: 1 / -1; }
   .pb-note { flex: 1; min-width: 0; min-height: 0; margin-top: 0; gap: 14px; padding: 26px 12px 14px; transform: rotate(calc(var(--tilt) * 0.6)); }
-  .pb-note::before { top: -11px; width: 56px; height: 22px; margin-left: -28px; border: 0; border-radius: 0; background: var(--tape-cream); transform: rotate(-3deg); }
-  .pb-note.cream::before { background: var(--tape-peach); }
+  .pb-note::before { top: -11px; width: 56px; height: 22px; margin-left: -28px; border: 0; border-radius: 0; background: var(--ta); transform: rotate(-3deg); }
   .pb-said { font-size: 17px; }
   .pb-who { gap: 6px 8px; font-size: 14px; }
   /* the coconut frond comes in off the screen edge and drops below the board's corner, clear of the last note (on the ground, the footer is further down);

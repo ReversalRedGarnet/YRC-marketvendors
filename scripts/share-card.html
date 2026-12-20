@@ -32,6 +32,7 @@
   .square { left: 285px; top: 0; width: 630px; height: 630px; outline: 2px dashed blue; outline-offset: -2px; }
   .show-guide .guide, .show-guide .square { display: block; }
 
+  /* the tape's shade is set in the script (TAPE), only where it shows */
   .tape { position: absolute; height: 34px; width: 120px; z-index: 3; }
 
   /* the polaroid, left; its photo's middle sits inside the centred square crop (x 285-915) */
@@ -84,6 +85,12 @@
   var here = location.href;                       // .../scripts/share-card.html
   var PINK = "#F6A5B5", MINT = "#94D2C4", INK = "#0E0E0E";
   var STRIP_MIN_DE = 20;                          // CIE76 colour difference; below this the pink strip is lost on the sheet
+  // tape: the site's brown (style.css --tape-brown), or its deep brown (--tape-brown-deep) where brown doesn't show,
+  // each at least TAPE_MIN:1 against everything under it (the polaroid's: its white frame and the ground; the sheet's:
+  // the story's tint and the ground). If neither shows, that tape is left off.
+  // scripts/check-tape-contrast.ps1 checks that these match style.css.
+  var TAPES = ["#A47A4E", "#8C643C"], TAPE_ALPHA = 0.85, TAPE_MIN = 1.8, FRAME = "#FFFFFF", GROUND = "#E7E0D3";
+  var tapeInfo = null;
   if (q.has("guide")) document.body.classList.add("show-guide");
 
   function report(r) {
@@ -135,7 +142,8 @@
     var tint = st.tint || "#F4EFE6", accent = st.accent || "#F5B062";
     if (!/^#[0-9A-Fa-f]{6}$/.test(tint) || !/^#[0-9A-Fa-f]{6}$/.test(accent)) return fail("tint and accent must be #RRGGBB colours", st.id);
     var strip = stripColour(tint);
-    var tape = 'style="background:' + accent + ';opacity:0.88"';
+    tapeInfo = { polaroid: tapeFor([FRAME, GROUND]), sheet: tapeFor([tint, GROUND]) };
+    var tapeStyle = function (hex) { return 'style="background:rgba(' + rgb(hex).join(",") + "," + TAPE_ALPHA + ')"'; };
     var sd = seed(st.id);
     var doodles = CORNERS.map(function (pos, k) {
       var dd = D[(sd + k * 2) % D.length];
@@ -145,14 +153,14 @@
                        : '<span class="initial" aria-hidden="true">' + esc(st.name.charAt(0)) + "</span>";
     document.getElementById("card").innerHTML = doodles +
       '<div class="sheet"><div class="paper"><div class="torn" style="background:' + tint + '"></div></div>' +
-        '<span class="tape t3" ' + tape + '></span>' +
+        (tapeInfo.sheet ? '<span class="tape t3" ' + tapeStyle(tapeInfo.sheet) + '></span>' : "") +
         '<div class="inner">' +
           '<p class="name">' + esc(st.name) + "</p>" +
           '<p class="sticker" style="color:' + accent + '">' + esc(st.market || st.province) + "</p>" +
           '<div class="qbox"><p class="quote">“' + esc(quote) + "”</p></div>" +
           '<p class="sign"><span>Stori blong</span><span class="lift"><span class="strip" style="background:' + strip.colour + '">Kaikai</span></span></p>' +
         "</div></div>" +
-      '<div class="pol"><span class="tape t1" ' + tape + '></span><span class="tape t2" ' + tape + '></span>' +
+      '<div class="pol">' + (tapeInfo.polaroid ? '<span class="tape t1" ' + tapeStyle(tapeInfo.polaroid) + '></span><span class="tape t2" ' + tapeStyle(tapeInfo.polaroid) + '></span>' : "") +
         '<div class="pic" style="background:' + tint + '">' + pic + "</div></div>";
     if (!quote) document.body.classList.add("no-quote");
 
@@ -176,7 +184,7 @@
 
   function measure(st, quote, tint, accent, strip, photo) {
     var r = { ok: true, id: st.id, errors: [], fonts: { knewave: fontLoaded("Knewave"), marker: fontLoaded("Permanent Marker") },
-              photo: photo, strip: strip };
+              photo: photo, strip: strip, tape: tapeInfo };
     if (!r.fonts.knewave) r.errors.push("the Knewave font didn't load");
     if (!r.fonts.marker) r.errors.push("the Permanent Marker font didn't load");
     if (photo === "failed") r.errors.push("the photo didn't load");
@@ -239,6 +247,21 @@
   }
   function lum(hex) { var c = lin(hex); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; }
   function ratio(a, b) { var x = lum(a), y = lum(b); return Math.round((Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05) * 10) / 10; }
+  function rgb(hex) { return [1, 3, 5].map(function (i) { return parseInt(hex.substr(i, 2), 16); }); }
+  // the first of TAPES that shows on every surface given, or "" (that tape is left off)
+  function tapeFor(unders) {
+    for (var i = 0; i < TAPES.length; i++) {
+      if (unders.every(function (u) { return tapeShows(TAPES[i], u); })) return TAPES[i];
+    }
+    return "";
+  }
+  // the tape as drawn (its colour at TAPE_ALPHA over the surface) against the surface, unrounded, at least TAPE_MIN:1
+  function tapeShows(tape, under) {
+    var t = rgb(tape), u = rgb(under);
+    var drawn = "#" + t.map(function (v, k) { return ("0" + Math.round(TAPE_ALPHA * v + (1 - TAPE_ALPHA) * u[k]).toString(16)).slice(-2); }).join("");
+    var x = lum(drawn), y = lum(under);
+    return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05) >= TAPE_MIN;
+  }
   function lab(hex) {
     var c = lin(hex);
     var xyz = [(c[0] * 0.4124 + c[1] * 0.3576 + c[2] * 0.1805) / 0.95047, c[0] * 0.2126 + c[1] * 0.7152 + c[2] * 0.0722, (c[0] * 0.0193 + c[1] * 0.1192 + c[2] * 0.9505) / 1.08883]

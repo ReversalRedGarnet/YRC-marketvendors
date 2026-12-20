@@ -104,7 +104,7 @@
     var M = 36, slatW = 2 * R * Math.sin(Math.PI / M) + 1.5, ap = R * Math.cos(Math.PI / M);
     var flags = ["#F28B82", "#F5B062", "#94D2C4", "#F6A5B5", "#D9A3E0"];
     var doodleCols = ["var(--d1)", "var(--d2)", "var(--d3)", "var(--d4)"];
-    var tapes = ["t-peach", "t-mint", "t-pink", "t-lilac"];
+    var tapes = ["", " t-b", " t-b", ""]; /* first or second tape of the cards' place; the shade comes from style.css ("tape on each surface") */
 
     var floor = stage.querySelector(".floor");
     floor.style.width = Math.round(2 * R + 220) + "px";
@@ -124,7 +124,7 @@
     STORIES.forEach(function (s, i) {
       html += '<button class="wcard" type="button" data-i="' + i + '" aria-label="Spin to ' + esc(s.name) + ", " + esc(label(s)) + '" style="left:' + -cardW / 2 + "px;top:" + -cardH / 2 +
         "px;width:" + cardW + "px;height:" + cardH + 'px">' +
-        '<span class="tape ' + tapes[i % 4] + '" style="transform:rotate(' + (i % 2 ? 4 : -5) + 'deg)"></span>' +
+        '<span class="tape' + tapes[i % 4] + '" style="transform:rotate(' + (i % 2 ? 4 : -5) + 'deg)"></span>' +
         '<span class="pic" style="background:' + s.tint + '">' + picHTML(s, 56) + "</span>" +
         '<span class="who"><b>' + esc(s.name) + "</b><small>" + esc(label(s)) + "</small></span></button>";
     });
@@ -203,11 +203,11 @@
     /* a theme no story uses yet doesn't show */
     groups = groups.filter(function (g) { return g.list.length; });
 
-    /* homepage: one taped note per theme title; the colours and tilts cycle through five, by position (style.css) */
+    /* homepage: one taped note per theme title; the colours, tape shades and tilts cycle through five, by position (style.css) */
     if (homeNotes) {
       var turn = [-4, 5, -3, 4, -5];
       homeNotes.innerHTML = groups.map(function (g, k) {
-        return '<li><span class="tape ' + (k % 5 === 1 ? "t-peach" : "t-cream") + '" style="transform:rotate(' + turn[k % 5] + 'deg)"></span>' + esc(g.t.title) + "</li>";
+        return '<li><span class="tape" style="transform:rotate(' + turn[k % 5] + 'deg)"></span>' + esc(g.t.title) + "</li>";
       }).join("");
       homeNotes.hidden = !groups.length;
     }
@@ -273,15 +273,9 @@
 
       /* which notebook: story.layout (1-4), or take the four in turn by position in the list */
       var L = [1, 2, 3, 4].indexOf(Number(s.layout)) >= 0 ? Number(s.layout) : (idx % 4) + 1;
-      /* tape colours: the sheet's strip, the polaroid's corners, the two sticky notes */
-      var look = {
-        1: { tape: "t-lilac", photo: ["t-peach tl", "t-peach tr"], grows: "t-cream", changed: "t-peach" },
-        2: { tape: "t-peach", photo: ["t-pink tl", "t-pink tr"], grows: "t-pink", changed: "t-cream" },
-        3: { tape: "t-mint", photo: ["t-mint tl"], grows: "t-mint", changed: "t-lilac" },
-        4: { tape: "t-cream", photo: ["t-lilac tl", "t-lilac tr"], grows: "t-mint", changed: "t-cream" }
-      }[L];
+      /* the polaroid's tape corners; every tape's shade comes from style.css ("tape on each surface") */
+      var look = { 1: { photo: ["tl", "tr"] }, 2: { photo: ["tl", "tr"] }, 3: { photo: ["tl"] }, 4: { photo: ["tl", "tr"] } }[L];
       book.classList.add("nb-" + L);
-      book.querySelector(".nb-tape").className = "tape nb-tape " + look.tape;
 
       var en = function (o) { return o && o.en ? o.en : ""; };
       var name = esc(s.name), where = esc(label(s));
@@ -333,7 +327,7 @@
 
       var note = function (kind, title, text) {
         if (!text) return "";
-        return '<div class="nb-note note-' + kind + " p-" + kind + '"><span class="tape ' + look[kind] + '"></span><h2>' + title + '</h2><p class="marker">' + esc(text) + "</p></div>";
+        return '<div class="nb-note note-' + kind + " p-" + kind + '"><span class="tape"></span><h2>' + title + '</h2><p class="marker">' + esc(text) + "</p></div>";
       };
       var grows = note("grows", "Grows", en(s.grows)), changed = note("changed", "What has changed", en(s.changed));
 
@@ -392,7 +386,7 @@
       var pagerPol = function (o, dir) {
         var aria = (dir === "prev" ? "Previous story: " : "Next story: ") + o.name + ", " + label(o);
         return '<a class="pg-pol pg-' + dir + '" href="story.html?id=' + encodeURIComponent(o.id) + '" aria-label="' + esc(aria) + '">' +
-          '<span class="tape ' + (dir === "prev" ? "t-mint" : "t-pink") + '"></span>' +
+          '<span class="tape ' + (dir === "prev" ? "" : "t-b") + '"></span>' +
           '<span class="pg-pic" style="background:' + esc(o.tint) + '">' +
             photoHTML(o.photo, "", '<span class="initial" aria-hidden="true">' + esc(o.name.charAt(0)) + "</span>", ' loading="lazy"') + "</span>" +
           '<span class="pg-name marker">' + (dir === "prev" ? "← " + esc(o.name) : esc(o.name) + " →") + "</span>" +
