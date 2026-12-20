@@ -85,8 +85,8 @@ button { font: inherit; }
 [data-theme="light"] .hero > .doodle, [data-theme="light"] .changed > .doodle, [data-theme="light"] .pb-top > .doodle, [data-theme="light"] .team > .doodle { --d1: var(--d1-deep); --d2: var(--d2-deep); --d3: var(--d3-deep); --d4: var(--d4-deep); }
 .nb > .doodle.c2, .nb > .doodle.c3 { --d2: var(--d2-deep); --d3: var(--d3-deep); }
 .doodle:not(.filled) { fill: none; }
-/* the stories sheet's woven basket, 4px in from its inline left:-30px, so the rim's end stays on screen (the phone rule below moves it again) */
-.stories > .doodle.c4 { left: -26px !important; }
+/* the stories sheet's woven basket, 8px in from its inline left:-30px, so the whole basket stays on screen (hidden on phones, see below) */
+.stories > .doodle.c4 { left: -22px !important; }
 
 /* ---------- nav ---------- */
 .nav { margin-top: 28px; transform: rotate(-0.6deg); }
@@ -123,7 +123,7 @@ button { font: inherit; }
 .btn { text-decoration: none; padding: 18px 28px; font-weight: 700; font-size: 17px; display: inline-block; }
 .btn-main { background: var(--cta); color: var(--cta-fg); box-shadow: 6px 6px 0 var(--cta-shadow); }
 .btn-line { border: 2px solid var(--hero-ink); color: var(--hero-ink); padding: 16px 26px; }
-.hero .pics { flex: 1 1 360px; position: relative; height: 500px; min-width: 0; }
+.hero .pics { flex: 1 1 360px; position: relative; height: 500px; min-width: 0; max-width: 440px; margin: 0 auto; } /* under the text the two photos stay together, as beside it */
 .polaroid { position: absolute; background: #F4EFE6; padding: 10px 10px 40px; box-shadow: 0 24px 50px rgba(0,0,0,0.45); }
 .polaroid .tape { top: -12px; left: 32%; width: 90px; height: 26px; }
 .pic { width: 100%; aspect-ratio: 4 / 5; overflow: hidden; display: flex; align-items: center; justify-content: center; }
@@ -276,6 +276,7 @@ html, body { overflow-x: hidden; }
 .foot .inner { color: var(--footer-ink); display: flex; flex-wrap: wrap; gap: 24px; justify-content: space-between; align-items: center; padding: 44px 48px; }
 .foot .big { margin: 0; font-size: 26px; max-width: 480px; text-wrap: balance; }
 .foot .small { margin: 0; font-size: 15px; color: var(--footer-body); }
+.foot .nowrap { white-space: nowrap; } /* "All rights reserved." stays on one line */
 /* the right-hand column: the small print, then the page links on their own line, in the marker font, each at least 44px tall to tap */
 .foot-col { max-width: 420px; display: flex; flex-direction: column; gap: 4px; }
 .foot-links { display: flex; flex-wrap: wrap; gap: 0 26px; }
@@ -752,7 +753,7 @@ html, body { overflow-x: hidden; }
   .nav .inner { padding: 20px 18px; }
   .hero .inner, .stories .inner, .changed .inner, .plain .inner { padding: 44px 22px 52px; }
   .changed .inner { padding-bottom: 82px; } /* the notes end above the two bottom-corner doodles */
-  .hero .pics { height: 380px; }
+  .hero .pics { height: 380px; max-width: 340px; }
   .pol-a { width: 180px; } .pol-b { width: 170px; right: 0; top: 110px; }
   .stories, .changed { margin: 0; }
   .foot { margin: 0; }
@@ -764,6 +765,7 @@ html, body { overflow-x: hidden; }
   .nav > .doodle.c1 { left: 60% !important; } .nav > .doodle.c3 { left: 78% !important; }
   .nav:has(~ .letter-main) > .doodle.c1 { left: 30% !important; } .nav:has(~ .letter-main) > .doodle.c3 { left: 52% !important; }
   .nav:has(~ .nb-main) > .doodle.c1 { left: 28% !important; } .nav:has(~ .nb-main) > .doodle.c3 { left: 42% !important; }
+  .nb-main { padding-bottom: 18px; } /* room above the footer for its pineapple, clear of the pager */
   /* the logo and the night/light button share a row down to 360px (below that only the strip shows) */
   .nav .inner { column-gap: 8px; }
   .logo { font-size: min(28px, 6.9vw); }
@@ -772,11 +774,16 @@ html, body { overflow-x: hidden; }
   .nav nav { gap: 0; }
   .navl { font-size: clamp(15px, 4.3vw, 19px); }
   /* the sheets reach the screen edges here: bring the doodles that hung off them back on screen
-     (the pineapple goes into the gap above the footer: on the footer paper it is the same colour as the paper) */
-  .foot > .doodle:first-of-type { left: 16% !important; top: -46px !important; }
+     (the pineapple goes into the gap above the footer, wholly clear of its torn top edge: on the footer paper it is the same colour as the paper) */
+  .foot > .doodle:first-of-type { left: 16% !important; top: -54px !important; }
   .foot > .doodle:last-of-type { left: 16px !important; }
   .changed > .doodle:last-of-type { right: -10px !important; }
-  .stories > .doodle.c4 { left: -18px !important; } /* the basket's rim stays clear of the white focus card */
+  .stories > .doodle.c4 { display: none; } /* on phones the focus card fills the sheet's width: no clear spot for the woven basket */
+  /* a few px further in, so the whole drawing stays on screen: the hero's taro leaf, the stories sheet's basket, the notebook's coconut leaf, the 404 seedling */
+  .hero > .doodle.c2 { left: -20px !important; }
+  .stories > .doodle.c2 { right: -6px !important; }
+  .nb > .doodle.c2 { left: -12px !important; }
+  .plain > .doodle:nth-of-type(2) { left: -18px !important; }
   /* keep the changed sheet's top cloud clear of the stories sheet's coconut */
   .changed > .doodle:first-of-type { left: 27% !important; }
 }
@@ -875,14 +882,10 @@ html, body { overflow-x: hidden; }
   .notes { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; } .notes li { min-height: 100px; font-size: 17px; margin-top: 0 !important; }
   /* story page: the tabs take the top right of the notebook, so its camera moves to the bottom corner */
   .nb > .doodle.c1 { top: auto !important; bottom: -26px !important; right: -8px !important; }
-  /* the notebook's coconut leaf, 5px in from its inline left:-24px, so the stem's tip stays on screen */
-  .nb > .doodle.c2 { left: -19px !important; }
 }
-/* small phones: the footer's pineapple rises clear of the footer's torn top edge (on the footer paper it is too faint),
-   and on the story page the nav's doodles are hidden: between the notebook's tape and its tabs there is no room for them;
+/* small phones: on the story page the nav's doodles are hidden: between the notebook's tape and its tabs there is no room for them;
    on the homepage the stories sheet's coconut tucks further into its corner and the changed sheet's top cloud steps left, so both stay clear of the "1 of 12" counter */
 @media (max-width: 400px) {
-  .foot > .doodle:first-of-type { top: -54px !important; }
   .nav:has(~ .nb-main) > .doodle { display: none; }
   .stories > .doodle.c3 { left: 18px !important; }
   .changed > .doodle:first-of-type { left: 22% !important; }
